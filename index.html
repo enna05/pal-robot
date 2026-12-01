@@ -3,390 +3,1098 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P.A.L. Controller</title>
+<title>P.A.L</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-  :root { --bg:#0b0f14; --card:#121821; --card2:#18202b; --line:#222d3b; --text:#e5e7eb; --muted:#8b97a8; --accent:#4f9dff; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,sans-serif; }
-  header { display:flex; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); }
-  h1 { margin:0; font-size:20px; letter-spacing:.08em; }
-  main { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:20px; max-width:1200px; margin:0 auto; }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-  button { font:inherit; color:var(--text); background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
-  button:hover { border-color:#334155; } button:disabled { opacity:.45; cursor:not-allowed; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#05101f; font-weight:600; }
-  button.active { background:var(--accent); border-color:var(--accent); color:#05101f; font-weight:600; }
-  input[type=text] { flex:1; min-width:0; background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:9px 11px; font:inherit; }
-  input[type=text]:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .camwrap { position:relative; background:#05080c; border-radius:10px; overflow:hidden; aspect-ratio:4/3; }
-  .camwrap video, .camwrap canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-  .camwrap .ph { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; padding:12px; text-align:center; }
-  #dets { margin:8px 0 0; padding:0; list-style:none; font-size:13px; font-variant-numeric:tabular-nums; }
-  #dets li { display:flex; justify-content:space-between; padding:2px 0; }
-  #dets li.low { color:var(--muted); }
-  .dot { width:9px; height:9px; border-radius:50%; background:var(--bad); display:inline-block; margin-right:6px; }
-  .dot.on { background:var(--ok); }
-  label.chk { display:inline-flex; gap:6px; align-items:center; color:var(--muted); font-size:13px; cursor:pointer; }
-  input[type=range] { flex:1; min-width:100px; accent-color:var(--accent); }
+:root{--bg:#1b1730;--card:#2a2347;--card2:#0d0a1c;--line:#0d0a1c;--text:#fff4ec;--muted:#9a90c4;--accent:#b9a4ff;--ok:#5ef2c0;--warn:#ffd35e;--bad:#ff5d6c;--pink:#ff8fb8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:20px/1.15 'VT323',ui-monospace,monospace;
+ background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:16px 16px}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000000f 0 1px,#0000 1px 3px)}
+header,.card{background:var(--card);box-shadow:-4px 0 0 #0d0a1c,4px 0 0 #0d0a1c,0 -4px 0 #0d0a1c,0 4px 0 #0d0a1c}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;padding:12px 16px;margin:18px auto 6px;max-width:1160px}
+h1{margin:0;font:18px 'Press Start 2P',monospace;color:var(--pink);text-shadow:3px 3px 0 #0d0a1c}
+h2{margin:0 0 12px;font:10px/1.4 'Press Start 2P',monospace;color:var(--warn);font-weight:400}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:16px 20px 28px;max-width:1200px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:12px}}
+.card{padding:14px;min-width:0}.span{grid-column:1/-1}.stack{display:flex;flex-direction:column;gap:20px}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+#robot{background:radial-gradient(#3a3160,#120e24)}#chart{background:#120e24}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;background:var(--card2);font-size:18px}
+.dot{width:12px;height:12px;background:var(--bad)}.dot.on{background:var(--ok)}.dot.connecting{background:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row,.block+.block{margin-top:12px}
+.block{padding-top:12px;border-top:4px dotted #0d0a1c}.block:first-child{padding-top:0;border-top:0}
+input[type=text],input[type=password]{flex:1;min-width:0;background:var(--card2);border:0;color:var(--ok);padding:8px 10px;font:inherit}
+input[type=password]{flex:1;min-width:0;background:var(--card2);border:0;color:var(--ok);padding:8px 10px;font:inherit}
+input[type=text]:focus{outline:3px solid var(--warn)}
+button{font:9px 'Press Start 2P',monospace;color:#1b1730;background:var(--accent);border:0;padding:10px 11px;cursor:pointer;text-transform:uppercase;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #fff5}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(2px)}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button.active{background:var(--ok)}button.primary{background:var(--warn)}button.red{background:var(--bad)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.sw{width:32px;height:32px;padding:0;color:#fff}.sw.active{outline:3px solid #fff}.sw.off{background:#0d0a1c;color:var(--muted)}
+input[type=color]{width:40px;height:34px;padding:0;border:0;background:var(--card2);cursor:pointer}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--pink)}
+.val{min-width:56px;text-align:right}.muted{color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;color:var(--muted)}.stats b{color:var(--ok);font-weight:400}
+#log{height:190px;overflow:auto;background:var(--card2);padding:8px 10px;font-size:18px}#log div{white-space:pre-wrap;word-break:break-all}
+.tx{color:#7dd3fc}.rx{color:var(--ok)}.sys{color:var(--muted)}.warn{color:var(--warn)}.err{color:var(--bad)}
+#parsed{min-height:20px;margin-top:6px}#reply{margin-top:8px;padding:8px 10px;background:var(--card2);min-height:20px}#reply:empty{display:none}
+.camwrap{position:relative;background:#05080c;overflow:hidden;aspect-ratio:4/3}
+.camwrap video,.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.camwrap .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);padding:12px;text-align:center}
+#dets{margin:8px 0 0;padding:0;list-style:none}#dets li{display:flex;justify-content:space-between;padding:2px 0}#dets li.low{color:var(--muted)}
+label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.gr{display:grid;grid-template-columns:34px 1fr 56px;gap:8px;align-items:center;margin-bottom:8px}.gr span{color:var(--pink)}.gr b{text-align:right;font-weight:400}
+#coach{margin-top:10px;color:var(--warn);min-height:44px}#res{margin-top:10px;min-height:92px}#res div{display:flex;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+#welcome{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:var(--bg);
+ background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:16px 16px}
+#welcome[hidden]{display:none}
+#welcome .box{background:var(--card);max-width:520px;width:100%;padding:26px 22px;text-align:center;box-shadow:-4px 0 0 #0d0a1c,4px 0 0 #0d0a1c,0 -4px 0 #0d0a1c,0 4px 0 #0d0a1c,10px 10px 0 #0d0a1c}
+#wface{width:240px;max-width:70%;aspect-ratio:1;image-rendering:pixelated;margin:0 auto 8px;display:block;background:radial-gradient(circle,#3a3160 0,#2a234700 68%)}
+#wsay{display:inline-block;background:#fff4ec;color:#1b1730;font:10px/1.4 'Press Start 2P',monospace;padding:8px 12px;margin-bottom:14px;position:relative;box-shadow:-3px 0 0 #0d0a1c,3px 0 0 #0d0a1c,0 -3px 0 #0d0a1c,0 3px 0 #0d0a1c}
+#wsay:after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-6px;border:6px solid transparent;border-top:8px solid #fff4ec;border-bottom:0}
+#welcome h1{font-size:30px;line-height:1.3;margin-bottom:6px}
+#welcome .sub{color:var(--muted);margin:0 0 4px}#welcome .crew{color:var(--muted);font-size:17px;margin:14px 0 0}
+#welcome .go{font:12px 'Press Start 2P',monospace;color:var(--warn);margin:18px 0 12px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#welcome .row{justify-content:center}
+@media(prefers-reduced-motion:reduce){#welcome .go{animation:none}}
+.dot.sim{background:var(--accent)}main.off .stack+.stack{opacity:.45}
+main.nomotor #missions,main.nomotor #pidBlock{opacity:.45}
 </style>
 </head>
 <body>
+<div id="welcome" role="dialog" aria-modal="true" aria-label="Welcome">
+ <div class="box">
+  <div id="wsay" aria-live="off">Hello!</div>
+  <canvas id="wface" width="96" height="96" aria-label="P.A.L. waving hello" role="img"></canvas>
+  <h1>P.A.L</h1>
+  <p class="sub" style="color:var(--text);font-size:24px">Hello. I am P.A.L., your personal companion robot.</p>
+  <p class="sub" style="font-size:22px">On a scale of 1 to 10, how well is my PID tuned?</p>
+  <div class="go">PRESS START</div>
+  <div class="row"><button id="wStart" class="primary">start</button></div>
+  <div class="row" style="margin-top:12px"><input type="text" id="wUrl" spellcheck="false" aria-label="Robot address" style="max-width:200px"><button id="wRobot">Link robot</button></div>
+  <p class="crew">Menna Ahmed · Malak Abdelazim · Rolan Khaled<br>Applied Control · AAST Computer Engineering</p>
+ </div>
+</div>
+
 <header>
-  <h1>P.A.L. Controller</h1>
-  <div class="row" style="margin:0">
-    <span class="dot" id="dot"></span>
-    <span id="connText">Disconnected</span>
+  <h1>P.A.L</h1>
+  <div class="row">
+    <span class="pill"><span class="dot" id="dot"></span><span id="connText">disconnected</span></span>
+    <span class="pill" title="Round trip: command sent → ack received">RTT <b id="rttNow">–</b></span>
+    <span class="pill" title="Telemetry messages per second from the robot">data <b id="hz">–</b> Hz</span>
   </div>
+<div class="row"><button id="simBtn" class="active">Sim</button><button id="armBtn" class="primary">Arm</button><button id="stopBtn" class="red" title="Space bar also works">E-STOP</button></div>
 </header>
 
 <main>
-  <div class="card">
-    <h2>Robot View</h2>
-    <canvas id="robot" width="560" height="340" style="width:100%; border-radius:10px;"></canvas>
-    
-    <h2 style="margin-top:20px;">Expression</h2>
-    <div class="row" id="exprs"></div>
-
-    <h2 style="margin-top:20px;">Voice / AI Commands</h2>
-    <div class="row">
-      <input type="text" id="say" placeholder="e.g. look left, be happy, what is this?" spellcheck="false">
-      <button class="primary" id="sayBtn">Send</button>
-      <button id="micBtn" title="Click to toggle mic on/off">🎤</button>
-    </div>
-    
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="speak" checked> Speak replies</label>
-    </div>
-    <div class="row">
-      <span class="muted" style="font-size:12px;">Pitch</span>
-      <input type="range" id="pitch" min="0.5" max="2.0" step="0.1" value="1.8">
-      <span class="val" id="pitchVal" style="font-size:12px;">1.8</span>
-    </div>
-
-    <div id="reply" style="color:var(--muted); font-size:13px; margin-top:8px;"></div>
+  <div class="stack">
+    <section class="card">
+      <h2>Robot view</h2>
+      <canvas id="robot" width="280" height="170"></canvas>
+      <div class="stats">
+        <span>mode <b id="rdMode">idle</b></span>
+        <span>head target <b id="rdTarget">0.0°</b></span>
+        <span>head angle <b id="rdAngle">0.0°</b></span>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Head angle, last 10 s</h2>
+      <canvas id="chart" width="560" height="130"></canvas>
+      <div class="stats"><span>dashed = target</span><span>solid = encoder angle</span><span>faint = motor power</span></div>
+    </section>
+    <section class="card" id="missions">
+      <h2>Missions: measure the response</h2>
+      <div class="row"><button id="step" class="primary">Step test 30°</button><button id="push" class="primary">Push!</button><span id="xp" class="muted">XP 0 · best 0</span></div>
+      <div id="res" class="muted">Goals: overshoot ≤ 10%, settle ≤ 1 s, end error ≤ 1°, push recovery ≤ 1 s.</div>
+    </section>
+    <section class="card">
+      <h2>Camera · object recognition</h2>
+      <div class="camwrap">
+        <video id="cam" playsinline muted></video>
+        <canvas id="camBoxes"></canvas>
+        <div class="ph" id="camPh">Camera is off</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="camBtn">Start camera</button>
+        <button id="idBtn" class="primary">Identify</button>
+        <span class="muted">min confidence</span>
+        <input type="range" id="conf" min="20" max="95" step="5" value="50" aria-label="Minimum confidence">
+        <span class="val" id="confVal">50%</span>
+      </div>
+      <div class="muted" id="visStatus" style="margin-top:6px">Model loads the first time you press Identify (needs internet once).</div>
+      <ul id="dets"></ul>
+    </section>
   </div>
 
-  <div class="card">
-    <h2>Camera & Vision</h2>
-    <div class="camwrap">
-      <video id="cam" playsinline muted></video>
-      <canvas id="camBoxes"></canvas>
-      <div class="ph" id="camPh">Camera is off</div>
-    </div>
-    <div class="row" style="margin-top:10px;">
-      <button id="camBtn">Start Camera</button>
-      <button class="primary" id="idBtn">Identify Object</button>
-    </div>
-    <div id="visStatus" style="font-size:13px; color:var(--muted); margin-top:6px;">Model loads on first use.</div>
-    
-    <h2 style="margin-top:20px;">ESP32 Connection</h2>
-    <div class="row">
-      <input type="text" id="espIp" placeholder="e.g. 192.168.1.45" spellcheck="false">
-      <button class="primary" id="connectBtn">Connect</button>
-    </div>
+  <div class="stack">
+    <section class="card">
+      <div class="block">
+        <h2>Connection</h2>
+        <div class="row">
+          <input type="text" id="url" spellcheck="false" aria-label="WebSocket URL">
+          <button id="connectBtn" class="primary">Connect</button>
+        </div>
+        <div class="stats">
+          <span>acks <b id="stAck">0</b></span>
+          <span>timeouts <b id="stTimeout">0</b></span>
+          <span>avg RTT <b id="stAvg">–</b></span>
+          <span>max RTT <b id="stMax">–</b></span>
+          <span>wifi <b id="stWifi">–</b></span>
+          <span>uptime <b id="stUp">–</b></span>
+          <span>free mem <b id="stHeap">–</b></span>
+          <span>ip <b id="stIp">–</b></span>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Expression</h2>
+        <div class="grid3" id="exprs"></div>
+      </div>
+
+      <div class="block">
+        <h2>LED colour</h2>
+        <div class="row" id="swatches"></div>
+        <div class="muted" id="ledNote" hidden>No LED hardware is wired yet: colour and glow are shown on screen only.</div>
+        <div class="row">
+          <input type="color" id="picker" value="#3b82f6" aria-label="Custom colour">
+          <span class="muted">brightness</span>
+          <input type="range" id="bright" min="0" max="100" value="60" aria-label="Brightness">
+          <span class="val" id="brightVal">60%</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Head (−45° left … +45° right)</h2>
+        <div class="row">
+          <input type="range" id="head" min="-45" max="45" step="1" value="0" aria-label="Head angle">
+          <span class="val" id="headVal">0°</span>
+        </div>
+        <div class="row">
+          <button data-head="-30">◀ Left 30°</button>
+          <button data-head="0">Centre</button>
+          <button data-head="30">Right 30° ▶</button>
+        </div>
+      </div>
+
+      <div class="block" id="pidBlock">
+        <h2>PID brain (Kp · Ki · Kd)</h2>
+        <div id="gains"></div>
+        <div class="row"><button data-p="4,0,0">P only</button><button data-p="4,0,0.15">PD</button><button data-p="4,1.5,0.15">PID</button><button id="saveBtn" title="Store gains in the ESP32">Save to robot</button></div>
+        <div id="coach">Start with P only. Arm, then fire a step test and watch the graph.</div>
+      </div>
+
+      <div class="block">
+        <h2>Mode</h2>
+        <div class="grid4" id="modes"></div>
+      </div>
+
+      <div class="block">
+        <h2>Voice / typed commands</h2>
+        <div class="row">
+          <input type="text" id="say" placeholder="try: “you did great today!”, “be sad”, “look left and turn green”, “what's this?”" spellcheck="false">
+          <button id="sayBtn" class="primary">Send</button>
+          <button id="micBtn" title="Speech recognition (Chrome / Edge, needs localhost or HTTPS)">MIC</button>
+        </div>
+        <div id="parsed" class="muted"></div>
+        <div id="reply" aria-live="polite"></div>
+        <div class="row" style="margin-top:8px">
+          <label class="chk"><input type="checkbox" id="speak"> speak replies</label>
+          <label class="chk"><input type="checkbox" id="chatMode"> chat mode (hands-free)</label>
+          <span class="muted" id="aiStatus">AI: not used yet</span>
+        </div>
+        <div class="row" style="margin-top:8px"><input type="password" id="aiKey" placeholder="Anthropic API key (sk-ant-...) to turn on the Claude brain" autocomplete="off" aria-label="Anthropic API key"><button id="keyBtn">Save key</button><button id="keyClr">Clear</button></div>
+        <div class="muted" style="margin-top:4px">The key is stored only in this browser. Do not share this file after pasting it in a shared copy.</div>
+      </div>
+    </section>
   </div>
+
+  <section class="card span">
+    <h2>Message log</h2>
+    <div id="log" aria-live="off"></div>
+  </section>
 </main>
 
 <script>
+/* ===================================================================
+   Intent parser: words → protocol command. Pure function, no DOM.
+   Replace or extend this when you add the AI service later.
+   =================================================================== */
+// <intent>
+const NUMBER_WORDS = { five:5, ten:10, fifteen:15, twenty:20, thirty:30, forty:40, 'forty five':45, fortyfive:45 };
+const EXPR_WORDS = { happy:'happy', smile:'happy', glad:'happy', curious:'curious', sleepy:'sleepy',
+  tired:'sleepy', sleep:'sleepy', surprised:'surprised', surprise:'surprised', sad:'sad',
+  neutral:'neutral', normal:'neutral' };
+const COLOR_WORDS = ['red','orange','yellow','green','cyan','blue','purple','pink','white'];
+
+function parseIntent(text) {
+  let t = String(text).toLowerCase().replace(/[.,!?]/g, ' ').replace(/\b(pal|pale|paul)\b/g, ' ');
+  for (const [w, n] of Object.entries(NUMBER_WORDS).sort((a, b) => b[0].length - a[0].length))
+    t = t.replace(new RegExp('\\b' + w + '\\b', 'g'), String(n));
+  t = t.replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  const words = t.split(' ');
+  const cmd = {};
+
+  for (const w of words) if (EXPR_WORDS[w]) { cmd.expr = EXPR_WORDS[w]; break; }
+
+  if (/\b(lights?|leds?)\s+off\b|\boff\s+(the\s+)?(lights?|leds?)\b/.test(t)) cmd.led = 'off';
+  else for (const w of words) if (COLOR_WORDS.includes(w)) { cmd.led = w; break; }
+
+  const b = t.match(/bright(?:ness)?\s*(?:to|at)?\s*(\d{1,3})/);
+  if (b) cmd.bright = Math.min(100, +b[1]);
+  else if (/\bdim(mer)?\b/.test(t)) cmd.bright = 25;
+  else if (/\bbrighter\b|\bfull bright/.test(t)) cmd.bright = 100;
+
+  const dir = t.match(/\b(left|right|center|centre|straight|forward|ahead|middle)\b/);
+  if (dir) {
+    if (dir[1] === 'left' || dir[1] === 'right') {
+      const n = t.match(/(\d{1,2})\s*(?:degrees?|deg|°)/) || t.match(/\b(?:left|right)\s+(?:by\s+)?(\d{1,2})\b/);
+      const ang = Math.min(45, n ? +n[1] : 30);
+      cmd.head = dir[1] === 'left' ? -ang : ang;
+    } else cmd.head = 0;
+  } else {
+    const m = t.match(/(?:turn|head|rotate|move|angle)\s*(?:to)?\s*(-?\d{1,2})\s*(?:degrees?|deg|°)/);
+    if (m) cmd.head = Math.max(-45, Math.min(45, +m[1]));
+  }
+  if (/\b(what'?s|what is|what are) (this|that|these|those)\b|\bidentify\b|\bwhat do you see\b|\bwhat am i holding\b/.test(t))
+    cmd.identify = true;          // not a protocol field: handled on the phone side
+  return Object.keys(cmd).length ? cmd : null;
+}
+// </intent>
+
+/* =================================================================== */
 (() => {
   const $ = id => document.getElementById(id);
-  const EXPRS = ['neutral', 'happy', 'curious', 'sleepy', 'surprised', 'sad', 'angry'];
-  const state = { expr:'neutral', connected:false };
-  let ws = null, nextId = 1, reconnectTimer = null;
-  let palVoice = null;
-  
-  // NEW: Boolean to track if we want the mic to stay on
-  let micAlwaysOn = false; 
+  const EXPRS = ['neutral', 'happy', 'curious', 'sleepy', 'surprised', 'sad', 'love', 'excited', 'angry', 'wink', 'confused', 'scared', 'bored', 'laugh'];
+  const MODES = ['idle', 'listening', 'thinking', 'speaking'];
+  const SWATCHES = { red:'#ef4444', orange:'#f97316', yellow:'#eab308', green:'#22c55e', cyan:'#06b6d4',
+                     blue:'#3b82f6', purple:'#a855f7', pink:'#ec4899', white:'#ffffff', off:'#000000' };
 
-  // --- Voice Selection (Cute & Natural) ---
-  function loadVoices() {
-    const voices = window.speechSynthesis.getVoices();
-    palVoice = voices.find(v => v.name.includes('Samantha')) || 
-               voices.find(v => v.name.includes('Google UK English Female')) || 
-               voices.find(v => v.name.includes('Google US English')) || 
-               voices.find(v => v.lang === 'en-US' && v.name.includes('Female')) ||
-               voices[0];
+  /* ---------- state (single source of truth = what the robot reports) ---------- */
+  const state = { expr:'neutral', led:'#3b82f6', bright:60, mode:'idle', head:0, angle:0, connected:false, armed:false, kp:4, ki:0, kd:0, u:0, hw:null };
+  const history = [];                 // {t, head, angle}
+  const rtts = [];                    // last 50 round-trips
+  let startListening = null, chatMode = false, pendingSay = null, hintShown = false, lastRx = 0, rxCount = 0, simMode = true, ws = null, wantConnected = true, retryTimer = null, pingTimer = null, nextId = 1;
+  let acks = 0, timeouts = 0;
+  const pending = new Map();          // id -> {t0, silent}
+  const dragging = { bright:false, head:false };
+
+  /* ---------- helpers ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function throttle(fn, ms) {
+    let last = 0, timer = null, args;
+    return (...a) => {
+      args = a; const now = Date.now();
+      if (now - last >= ms) { last = now; fn(...args); }
+      else if (!timer) timer = setTimeout(() => { timer = null; last = Date.now(); fn(...args); }, ms - (now - last));
+    };
   }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
+  const logBox = $('log');
+  function log(cls, text) {
+    const d = document.createElement('div');
+    d.className = cls;
+    const ts = new Date().toLocaleTimeString([], { hour12:false });
+    const tag = { tx:'→', rx:'←', sys:'·', warn:'!', err:'✗' }[cls] || '·';
+    d.textContent = `${ts} ${tag} ${text}`;
+    logBox.appendChild(d);
+    while (logBox.childElementCount > 120) logBox.firstChild.remove();
+    logBox.scrollTop = logBox.scrollHeight;
   }
 
-  // --- WebSocket Connection ---
-  $('espIp').value = localStorage.getItem('espIp') || '';
-  
+  /* ---------- connection ---------- */
+  $('url').value = location.protocol === 'file:' || !location.host
+    ? 'ws://pal.local:81'
+    : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+
+  function setConn(kind, text) {
+    $('dot').className = 'dot ' + (kind === 'on' ? (simMode ? 'sim' : 'on') : kind === 'connecting' ? 'connecting' : '');
+    $('connText').textContent = kind === 'on' ? (simMode ? 'simulator (no hardware)' : 'robot linked') : kind === 'connecting' ? 'connecting…' : 'no robot';
+    $('connectBtn').textContent = kind === 'off' ? 'Connect' : (kind === 'on' && simMode) ? 'Link robot' : 'Disconnect';
+    state.connected = kind === 'on';
+    $('simBtn').classList.toggle('active', simMode && kind === 'on'); document.querySelector('main').classList.toggle('off', kind !== 'on');
+    if (kind !== 'on') { $('hz').textContent = '–'; for (const id of ['stWifi', 'stUp', 'stHeap', 'stIp']) $(id).textContent = '–'; state.hw = null; }
+    document.querySelectorAll('[data-needs-link]').forEach(e => e.disabled = !state.connected);
+  }
+
   function connect() {
-    if (ws) { ws.onclose = null; ws.close(); ws = null; }
-    clearTimeout(reconnectTimer);
-    
-    const ip = $('espIp').value.trim();
-    if (!ip) return alert('Please enter the ESP32 IP address');
-    localStorage.setItem('espIp', ip);
-    
-    $('connText').textContent = 'Connecting...';
-    ws = new WebSocket(`ws://${ip}:81`);
-    
-    ws.onopen = () => {
-      $('dot').className = 'dot on';
-      $('connText').textContent = 'Connected';
-      state.connected = true;
-      drawRobot();
-    };
-    
-    ws.onclose = () => {
-      $('dot').className = 'dot';
-      $('connText').textContent = 'Disconnected - Retrying...';
-      state.connected = false;
-      drawRobot();
-      reconnectTimer = setTimeout(connect, 3000); 
-    };
-    
-    ws.onmessage = e => {
-      try {
-        const m = JSON.parse(e.data);
-        if (m.type === 'state') {
-          if (m.expr) state.expr = m.expr;
-          sync();
-        }
-      } catch(err) {}
+    clearTimeout(retryTimer);
+    if (ws) { const old = ws; ws = null; old.onclose = null; old.close(); }
+    const url = $('url').value.trim();
+    history.length = 0; setConn('connecting', 'connecting…');
+    let sock;
+    try { sock = simMode ? new FakeSock() : new WebSocket(url); } catch (e) { log('err', 'bad URL: ' + e.message); setConn('off', 'disconnected'); return; }
+    ws = sock;
+    if (!simMode) setTimeout(() => { if (ws === sock && sock.readyState === 0) { log('warn', 'robot did not answer: check the IP, that you are on the same Wi-Fi, and that the ESP32 is powered'); sock.close(); } }, 5000);
+    sock.onopen = () => { setConn('on', 'connected'); log('sys', 'connected to ' + (simMode ? 'simulated robot' : url)); startPing(); lastRx = performance.now(); setTimeout(() => send({ type:'cmd' }, true), 150); };
+    sock.onmessage = e => handle(e.data);
+    sock.onerror = () => log('err', 'WebSocket error (is the server running?)');
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      stopPing(); pending.clear(); state.armed = false; state.u = 0; test = null; pushRec = null; $('rttNow').textContent = '–'; setConn('off', 'disconnected'); syncControls(); log('sys', 'connection closed');
+      if (wantConnected) retryTimer = setTimeout(connect, 2000);
     };
   }
+  function disconnect() { wantConnected = false; clearTimeout(retryTimer); if (ws) ws.close(); }
 
-  $('connectBtn').onclick = connect;
+  $('connectBtn').onclick = () => {
+    if ((state.connected && !simMode) || (ws && ws.readyState === WebSocket.CONNECTING)) disconnect();
+    else { simMode = false; wantConnected = true; connect(); }
+  };
+  $('url').addEventListener('keydown', e => { if (e.key === 'Enter') { simMode = false; wantConnected = true; connect(); } });
 
-  function send(obj) {
-    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
-    ws.send(JSON.stringify({ ...obj, id: nextId++ }));
+  function startPing() { stopPing(); pingTimer = setInterval(() => send({ type:'ping', ts:performance.now() }, true), 2000); }
+  function stopPing() { clearInterval(pingTimer); }
+
+  function send(obj, silent = false) {
+    if (!ws || ws.readyState !== WebSocket.OPEN) { if (!silent) log('warn', 'not connected, command not sent'); return false; }
+    const msg = Object.assign({ v:1, id:nextId++ }, obj);
+    pending.set(msg.id, { t0:performance.now(), silent });
+    setTimeout(() => {
+      if (pending.has(msg.id)) {
+        const p = pending.get(msg.id); pending.delete(msg.id);
+        if (!p.silent) { timeouts++; $('stTimeout').textContent = timeouts; log('warn', `no reply to id ${msg.id} after 2 s (dropped?)`); }
+      }
+    }, 2000);
+    ws.send(JSON.stringify(msg));
+    if (!silent) log('tx', JSON.stringify(msg));
     return true;
   }
+  const cmd = fields => send(Object.assign({ type:'cmd' }, fields));
 
-  // --- UI Controls ---
-  EXPRS.forEach(e => {
-    const b = document.createElement('button');
-    b.textContent = e; b.dataset.expr = e; 
-    b.onclick = () => {
-      state.expr = e;
-      sync();
-      send({ type:'cmd', expr:e });
-    };
-    $('exprs').appendChild(b);
-  });
+  function recordRtt(id) {
+    const p = pending.get(id);
+    if (!p) return;
+    pending.delete(id);
+    const rtt = performance.now() - p.t0;
+    rtts.push(rtt); if (rtts.length > 50) rtts.shift();
+    $('rttNow').textContent = rtt.toFixed(0) + ' ms';
+    $('stAvg').textContent = (rtts.reduce((a, b) => a + b, 0) / rtts.length).toFixed(0) + ' ms';
+    $('stMax').textContent = Math.max(...rtts).toFixed(0) + ' ms';
+    if (!p.silent) { acks++; $('stAck').textContent = acks; }
+  }
 
-  function sync() {
+  function applyState(m) {
+    for (const k of ['expr', 'led', 'bright', 'mode', 'head', 'angle', 'armed', 'kp', 'ki', 'kd']) if (m[k] !== undefined) state[k] = m[k];
+    if (m.hw) state.hw = m.hw;
+    syncControls();
+  }
+
+  function fmtUp(s) { return s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm'; }
+  function handle(raw) {
+    lastRx = performance.now();
+    let m;
+    try { m = JSON.parse(raw); } catch { log('err', 'non-JSON frame: ' + String(raw).slice(0, 60)); return; }
+    switch (m.type) {
+      case 'telemetry':
+        rxCount++;
+        if (history.length && m.t < history[history.length - 1].t - .5) { history.length = 0; test = null; log('warn', 'robot clock restarted (rebooted?)'); }
+        state.head = m.head; state.u = m.u || 0; state.angle = (state.hw && !state.hw.enc) ? m.head : m.angle;   // no encoder: show the target, never a fake angle
+        if (m.armed !== undefined && m.armed !== state.armed) { state.armed = m.armed; syncControls(); }
+        history.push({ t:m.t, head:m.head, angle:m.angle, u:state.u }); feed(m);
+        while (history.length && m.t - history[0].t > 10.5) history.shift();
+        $('rdAngle').textContent = (state.hw && !state.hw.enc) ? '– (no encoder)' : m.angle.toFixed(1) + '°';
+        $('rdTarget').textContent = m.head.toFixed(1) + '°';
+        if (!dragging.head) { $('head').value = m.head; $('headVal').textContent = Math.round(m.head) + '°'; }
+        break;
+      case 'hello': log('rx', `hello from ${m.robot} (fw ${m.fw})`); applyState(m); break;
+      case 'state': applyState(m); recordRtt(m.id); break;
+      case 'ack': recordRtt(m.id); log('rx', JSON.stringify(m)); break;
+      case 'pong': recordRtt(m.id); break;
+      case 'sys': $('stWifi').textContent = m.ap ? 'own network' : m.rssi + ' dBm'; $('stUp').textContent = fmtUp(m.up); $('stHeap').textContent = Math.round(m.heap / 1024) + ' KB'; $('stIp').textContent = m.ip; break;
+      case 'error': recordRtt(m.id); log('err', `${m.code}: ${m.msg}`); if (HINT[m.code]) $('coach').textContent = HINT[m.code]; break;
+      default: log('rx', raw);
+    }
+  }
+
+  /* ---------- controls ---------- */
+  function build() {
+    EXPRS.forEach(e => {
+      const b = document.createElement('button');
+      b.textContent = e; b.dataset.expr = e; b.onclick = () => cmd({ expr:e }); $('exprs').appendChild(b);
+    });
+    MODES.forEach(m => {
+      const b = document.createElement('button');
+      b.textContent = m; b.dataset.mode = m; b.onclick = () => cmd({ mode:m }); $('modes').appendChild(b);
+    });
+    Object.entries(SWATCHES).forEach(([name, hex]) => {
+      const b = document.createElement('button');
+      b.className = 'sw' + (name === 'off' ? ' off' : ''); b.title = name; b.dataset.hex = hex;
+      if (name !== 'off') b.style.background = hex; else b.textContent = 'off';
+      b.onclick = () => cmd({ led:name }); $('swatches').appendChild(b);
+    });
+  }
+  build();
+
+  $('picker').addEventListener('change', e => cmd({ led:e.target.value }));
+  const sendBright = throttle(v => cmd({ bright:v }), 100);
+  $('bright').addEventListener('input', e => { $('brightVal').textContent = e.target.value + '%'; sendBright(+e.target.value); });
+  const sendHead = throttle(v => cmd({ head:v }), 100);
+  $('head').addEventListener('input', e => { $('headVal').textContent = e.target.value + '°'; sendHead(+e.target.value); });
+  for (const id of ['bright', 'head']) {
+    $(id).addEventListener('pointerdown', () => dragging[id] = true);
+    window.addEventListener('pointerup', () => dragging[id] = false);
+  }
+  document.querySelectorAll('[data-head]').forEach(b => b.onclick = () => cmd({ head:+b.dataset.head }));
+
+  function syncControls() {
     document.querySelectorAll('[data-expr]').forEach(b => b.classList.toggle('active', b.dataset.expr === state.expr));
-    drawRobot();
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('.sw').forEach(b => b.classList.toggle('active', b.dataset.hex === state.led));
+    if (/^#[0-9a-f]{6}$/i.test(state.led) && state.led !== '#000000') $('picker').value = state.led;
+    if (!dragging.bright) { $('bright').value = state.bright; $('brightVal').textContent = state.bright + '%'; }
+    $('rdMode').textContent = state.mode; syncPid(); syncHw();
   }
 
-  // --- Voice Recognition (Continuous Mode) ---
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
-    const rec = new SR(); 
-    rec.lang = 'en-US'; 
-    rec.interimResults = false;
-    rec.continuous = true; // Keep listening even if there's a pause
-
-    rec.onstart = () => { 
-      $('micBtn').classList.add('active'); 
-      $('reply').textContent = 'Listening...'; 
-    };
-    
-    rec.onend = () => { 
-      // If the browser stops listening automatically, restart it IF we still want it on
-      if (micAlwaysOn) {
-        rec.start();
-      } else {
-        $('micBtn').classList.remove('active'); 
-      }
-    };
-    
-    rec.onresult = e => { 
-      // Get the latest spoken text
-      const txt = e.results[e.results.length - 1][0].transcript; 
-      $('say').value = txt; 
-      handleSay(txt); 
-    };
-    
-    $('micBtn').onclick = () => { 
-      if (micAlwaysOn) {
-        micAlwaysOn = false;
-        rec.stop();
-        $('reply').textContent = 'Mic turned off.';
-      } else {
-        micAlwaysOn = true;
-        rec.start();
-      }
-    };
-  }
-
-  // --- Voice Output ---
-  function speakAndIdle(reply) {
-    if ($('speak').checked && 'speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(reply); 
-      u.voice = palVoice;
-      u.rate = 0.9; 
-      u.pitch = parseFloat($('pitch').value); 
-      speechSynthesis.speak(u);
-    }
-  }
-
-  $('pitch').addEventListener('input', e => {
-    $('pitchVal').textContent = e.target.value;
-  });
-
-  // --- AI Brain (Local) ---
-  function handleSay(text) {
-    const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\b(paul|pall|pale)\b/g, 'pal');
-    let cmd = null;
-    let reply = "";
-
-    if (t.includes('happy') || t.includes('smile') || t.includes('glad')) { cmd = 'happy'; reply = "I am happy!"; }
-    else if (t.includes('sad') || t.includes('cry')) { cmd = 'sad'; reply = "I am sad."; }
-    else if (t.includes('angry') || t.includes('mad') || t.includes('furious')) { cmd = 'angry'; reply = "I am angry!"; }
-    else if (t.includes('sleep') || t.includes('tired')) { cmd = 'sleepy'; reply = "Going to sleep."; }
-    else if (t.includes('surpris') || t.includes('wow')) { cmd = 'surprised'; reply = "Wow!"; }
-    else if (t.includes('curious') || t.includes('hmm') || t.includes('wonder')) { cmd = 'curious'; reply = "I am curious."; }
-    else if (t.includes('neutral') || t.includes('normal')) { cmd = 'neutral'; reply = "Okay."; }
-    else if (t.includes('what is this') || t.includes('identify') || t.includes('look')) { 
-      identify(); 
-      return; 
-    }
-    else if (t.includes('hello') || t.includes('hi') || t.includes('hey')) { reply = "Hey there! What's up?"; }
-    else if (t.includes('joke')) { reply = "Why did the robot go on vacation? It needed to recharge!"; cmd = 'happy'; }
-    else if (t.includes('how are you')) { reply = "I'm feeling electric today!"; }
-
-    if (cmd) {
-      state.expr = cmd;
-      sync();
-      send({ type:'cmd', expr:cmd });
-    }
-
-    if (reply) {
-      $('reply').textContent = reply;
-      speakAndIdle(reply);
-    } else {
-      $('reply').textContent = `I heard you say: "${text}" but I don't know that command.`;
-    }
-  }
-  
-  $('sayBtn').onclick = () => handleSay($('say').value.trim());
-  $('say').addEventListener('keydown', e => { if (e.key === 'Enter') $('sayBtn').click(); });
-
-  // --- Vision ---
+  /* ---------- vision: COCO-SSD in the browser, loaded on demand ---------- */
+  const VISION_LIBS = [
+    'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
+    'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js'];
   let stream = null, modelPromise = null;
+  const setVis = t => $('visStatus').textContent = t;
   const loadScript = src => new Promise((ok, fail) => {
     const el = document.createElement('script'); el.src = src; el.onload = ok;
-    el.onerror = fail; document.head.appendChild(el);
+    el.onerror = () => fail(new Error('could not download ' + src.split('/').slice(-1)[0])); document.head.appendChild(el);
   });
-
-  async function loadModel() {
+  function loadModel() {
     if (!modelPromise) modelPromise = (async () => {
-      $('visStatus').textContent = 'Loading object model...';
-      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+      setVis('Loading object model…');
+      for (const u of VISION_LIBS) await loadScript(u);       // tf.js first, then the model
       const m = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-      $('visStatus').textContent = 'Model ready';
-      return m;
-    })();
+      setVis('Model ready'); return m;
+    })().catch(e => { modelPromise = null; setVis('Model not loaded: ' + e.message + ' (internet needed once)'); throw e; });
     return modelPromise;
   }
-
-  async function startCam() {
+  async function startCamera() {
     if (stream) return;
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    $('cam').srcObject = stream; 
-    await $('cam').play();
-    $('camPh').style.display = 'none';
-    $('camBtn').textContent = 'Stop Camera';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+      throw new Error('camera needs localhost or HTTPS');
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
+    const v = $('cam'); v.srcObject = stream; await v.play();
+    $('camPh').style.display = 'none'; $('camBtn').textContent = 'Stop camera';
   }
+  function stopCamera() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; $('cam').srcObject = null; $('camPh').style.display = ''; $('camBtn').textContent = 'Start camera';
+    $('camBoxes').getContext('2d').clearRect(0, 0, 9999, 9999);
+  }
+  $('camBtn').onclick = () => stream ? stopCamera() : startCamera().catch(e => setVis('Camera: ' + e.message));
+  $('conf').addEventListener('input', e => $('confVal').textContent = e.target.value + '%');
 
-  $('camBtn').onclick = async () => {
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop()); stream = null;
-      $('cam').srcObject = null; $('camPh').style.display = ''; $('camBtn').textContent = 'Start Camera';
-    } else {
-      try { await startCam(); } catch(e) { $('visStatus').textContent = 'Camera error: ' + e.message; }
+  function drawBoxes(preds, thr) {
+    const v = $('cam'), cv = $('camBoxes'), w = v.videoWidth, h = v.videoHeight;
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+    c.lineWidth = Math.max(2, w / 240); c.font = `${Math.max(12, w / 40)}px system-ui,sans-serif`;
+    for (const p of preds) {
+      const ok = p.score >= thr, [x, y, bw, bh] = p.bbox;
+      c.strokeStyle = ok ? '#5ef2c0' : '#8b97a8'; c.strokeRect(x, y, bw, bh);
+      c.fillStyle = ok ? '#5ef2c0' : '#8b97a8';
+      c.fillText(`${p.class} ${Math.round(p.score * 100)}%`, x + 4, Math.max(14, y - 4));
     }
-  };
-
+  }
+  /** One snapshot: returns objects above the confidence threshold, best first. */
   async function identify() {
+    await startCamera();
+    const model = await loadModel();
+    const v = $('cam');
+    if (v.readyState < 2) await new Promise(r => v.addEventListener('loadeddata', r, { once:true }));
+    const thr = +$('conf').value / 100;
+    const preds = (await model.detect(v, 10)).sort((a, b) => b.score - a.score);
+    drawBoxes(preds, thr);
+    $('dets').innerHTML = '';
+    for (const p of preds.slice(0, 5)) {
+      const li = document.createElement('li'); if (p.score < thr) li.className = 'low';
+      li.innerHTML = '<span></span><span></span>'; li.children[0].textContent = p.class;
+      li.children[1].textContent = Math.round(p.score * 100) + '%'; $('dets').appendChild(li);
+    }
+    const objs = preds.filter(p => p.score >= thr).map(p => ({ class:p.class, score:+p.score.toFixed(2) }));
+    setVis(objs.length ? `Saw: ${objs.map(o => o.class).join(', ')}` : 'Nothing above the confidence threshold');
+    log('sys', 'vision: ' + JSON.stringify(preds.slice(0, 3).map(p => [p.class, +p.score.toFixed(2)])));
+    return objs;
+  }
+  $('idBtn').onclick = () => say("what's this");
+
+  /* ---------- AI brain: server /ai first, built-in rules when offline ---------- */
+  const AI_KEYS = ['expr', 'led', 'bright', 'head'];       // mode is owned by the phone UI
+  const aiUrl = () => $('url').value.trim().replace(/^ws/, 'http').replace(/\/ws$/, '/ai');
+  const setAi = t => $('aiStatus').textContent = 'AI: ' + t;
+  const article = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+
+  /** Offline brain: same output shape as /ai, no internet needed. */
+  function localBrain(text, objects) {
+    const c = parseIntentX(text) || {}; delete c.identify; const seq = c.seq, seqName = c.seqName; delete c.seq; delete c.seqName;
+    if (objects) {
+      if (objects.length) { Object.assign(c, { expr:'curious', led:'green' });
+        const o = objects[0]; return { cmd:c, reply:`${o.score < 0.6 ? 'I think that might be' : 'That looks like'} ${article(o.class)}.` }; }
+      Object.assign(c, { expr:'sad', led:'yellow' }); return { cmd:c, reply:"I can't tell what that is." };
+    }
+    const lower = String(text).toLowerCase(), talk = TALK.find(r => r[0].test(lower));
+    if (talk) return { cmd:Object.assign({}, talk[1], c), seq, reply:pick(talk[2]) };
+    const bits = [];
+    if (c.expr) bits.push(`feeling ${c.expr}`);
+    if (c.led) bits.push(c.led === 'off' ? 'lights off' : `turning ${c.led}`);
+    if (c.bright !== undefined) bits.push(`brightness ${c.bright}%`);
+    if (c.head !== undefined) bits.push(c.head === 0 ? 'looking ahead' : `looking ${c.head < 0 ? 'left' : 'right'} ${Math.abs(c.head)}°`);
+    const only = Object.keys(c).length === 1 && c.expr;
+    const reply = seqName ? MOVE_SAY[seqName] : only ? pick(EMO_SAY[c.expr] || ['Okay.']) : bits.length ? 'Okay, ' + bits.join(', ') + '.' : '';
+    if (!reply && !seq && lower.trim().split(/\s+/).length > 1)
+      return { cmd:{ expr:'confused' }, reply:pick(['Hmm, I did not catch that. Could you say it another way?', 'I am still learning that one. You can ask me to change my feelings, my colours, or turn my head.']) };
+    return { cmd:c, seq, reply };
+  }
+
+  async function askAI(text, objects) {
+    let key = ''; try { key = localStorage.getItem('palKey') || ''; } catch {}
+    if (key) {
+      try { const r = await askClaude(text, objects, key); setAi('Claude online'); return Object.assign(r, { source:'Claude' }); }
+      catch (e) { setAi('Claude failed (' + e.message + ') → built-in rules'); log('warn', 'Claude unavailable: ' + e.message); return Object.assign(localBrain(text, objects), { source:'local' }); }
+    }
+    if (simMode || !/\/ws$/.test($('url').value.trim())) { setAi('built-in rules'); return Object.assign(localBrain(text, objects), { source:'local' }); }
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
     try {
-      await startCam();
-      const model = await loadModel();
-      const v = $('cam');
-      if (v.readyState < 2) await new Promise(r => v.addEventListener('loadeddata', r, { once:true }));
-      
-      const preds = (await model.detect(v, 10)).sort((a, b) => b.score - a.score);
-      const objs = preds.filter(p => p.score >= 0.5).map(p => ({ class:p.class, score:+p.score.toFixed(2) }));
-      
-      if (objs.length > 0) {
-        $('visStatus').textContent = `I see: ${objs.map(o => o.class).join(', ')}`;
-        const o = objs[0];
-        const reply = `That looks like a ${o.class}.`;
-        $('reply').textContent = reply;
-        state.expr = 'curious'; sync();
-        send({ type:'cmd', expr:'curious' });
-        speakAndIdle(reply);
-      } else {
-        $('visStatus').textContent = 'I cannot see anything clearly.';
-        state.expr = 'sad'; sync();
-        send({ type:'cmd', expr:'sad' });
-        speakAndIdle("I can't tell what that is.");
+      const r = await fetch(aiUrl(), { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ text, objects }), signal: ctl.signal });
+      if (!r.ok) throw new Error(r.status === 503 ? 'no API key on server' : 'HTTP ' + r.status);
+      const j = await r.json(), cmd = {};
+      for (const k of AI_KEYS) if (j.cmd && j.cmd[k] !== undefined) cmd[k] = j.cmd[k];
+      setAi('online'); return { cmd, reply:String(j.reply || ''), source:'AI' };
+    } catch (e) {
+      const why = e.name === 'AbortError' ? 'timed out' : e.message;
+      setAi('offline (' + why + ') → built-in rules'); log('warn', 'AI unavailable: ' + why);
+      return Object.assign(localBrain(text, objects), { source:'local' });
+    } finally { clearTimeout(to); }
+  }
+
+  /* ---------- voice / typed ---------- */
+  let speakTimer = null;
+  function speakAndIdle(reply) {
+    clearTimeout(speakTimer);
+    const done = () => { cmd({ mode:'idle' }); if (chatMode && startListening) setTimeout(startListening, 450); };
+    if (!reply) return done();
+    cmd({ mode:'speaking' });
+    if ($('speak').checked && 'speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(reply); u.onend = u.onerror = done; speechSynthesis.speak(u);
+    } else speakTimer = setTimeout(done, 800 + reply.length * 45);
+  }
+  function showReply(t) { $('reply').textContent = t ? '🗨 ' + t : ''; }
+
+  let busy = false;
+  async function say(text) {
+    const box = $('parsed');
+    if (busy) { pendingSay = text; box.textContent = 'Got it, one moment…'; box.style.color = 'var(--muted)'; return; }
+    busy = true; showReply('…'); cancelSeq(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    try {
+      const local = parseIntentX(text);
+      let objects = null;
+      cmd({ mode: local && local.identify ? 'listening' : 'thinking' });
+      const qm = quickMood(text, local); if (qm) cmd({ expr:qm });      // react instantly, before the AI answers
+      if (local && local.identify) {
+        box.textContent = 'Looking…'; box.style.color = 'var(--muted)';
+        try { objects = await identify(); }
+        catch (e) {
+          box.textContent = 'Vision unavailable: ' + e.message; box.style.color = 'var(--warn)';
+          cmd({ expr:'sad' }); showReply("I can't see right now."); speakAndIdle("I can't see right now."); return;
+        }
+        cmd({ mode:'thinking' });
       }
-    } catch(e) {
-      $('visStatus').textContent = 'Error: ' + e.message;
-    }
+      const res = await askAI(text, objects);
+      if (!Object.keys(res.cmd).length && !res.reply) {
+        box.textContent = 'Didn’t understand: “' + text + '”'; box.style.color = 'var(--warn)'; cmd({ mode:'idle' }); return;
+      }
+      box.textContent = `Understood (${res.source}) → ` + JSON.stringify(res.cmd); box.style.color = 'var(--ok)';
+      if (Object.keys(res.cmd).length) { cmd(res.cmd); headHint(res.cmd); }
+      if (res.seq && res.seq.length) runSeq(res.seq);
+      showReply(res.reply); speakAndIdle(res.reply);
+    } finally { busy = false; if (pendingSay) { const n = pendingSay; pendingSay = null; setTimeout(() => say(n), 50); } }
+  }
+  $('sayBtn').onclick = () => { const v = $('say').value.trim(); if (v) say(v); };
+  $('say').addEventListener('keydown', e => { if (e.key === 'Enter') $('sayBtn').click(); });
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('micBtn').disabled = true; $('micBtn').title = 'Speech recognition not supported in this browser'; }
+  else {
+    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+    let listening = false, gotResult = false;
+    rec.onstart = () => { listening = true; gotResult = false; cmd({ mode:'listening' }); $('micBtn').classList.add('active'); $('parsed').textContent = 'Listening…'; $('parsed').style.color = 'var(--muted)'; };
+    rec.onend = () => { listening = false; $('micBtn').classList.remove('active'); if (!gotResult && state.mode === 'listening') cmd({ mode:'idle' }); };
+    rec.onerror = e => { $('parsed').textContent = 'Mic error: ' + e.error; $('parsed').style.color = 'var(--warn)'; };
+    rec.onresult = e => { gotResult = true; const txt = e.results[0][0].transcript; $('say').value = txt; say(txt); };
+    $('micBtn').onclick = () => { if (listening) rec.stop(); else rec.start(); };
+    startListening = () => { if (!listening) { try { rec.start(); } catch {} } };
   }
 
-  $('idBtn').onclick = identify;
-
-  // --- Drawing ---
+  /* ---------- drawing: virtual robot ---------- */
   const rc = $('robot').getContext('2d');
-  function drawRobot() {
+  const cc = $('chart').getContext('2d');
+  const BG = '#1b1730', EYE = '#ff8fb8';
+  const EP = {  // eye shape per expression
+    neutral:  { open:1,   tilt:0,    smile:0,   sL:1,   sR:1,    round:.28 },
+    happy:    { open:.95, tilt:0,    smile:.55, sL:1,   sR:1,    round:.30 },
+    curious:  { open:1,   tilt:0,    smile:0,   sL:.8,  sR:1.15, round:.30 },
+    sleepy:   { open:.35, tilt:0,    smile:0,   sL:1,   sR:1,    round:.25 },
+    surprised:{ open:1,   tilt:0,    smile:0,   sL:1.2, sR:1.2,  round:.50 },
+    sad:      { open:.9,  tilt:-.45, smile:0,   sL:1,   sR:1,    round:.28 },
+    love:     { open:0,   tilt:0,    smile:0,   sL:1,   sR:1,    round:.30 },
+    excited:  { open:0,   tilt:0,    smile:0,   sL:1,   sR:1,    round:.30 },
+    laugh:    { open:0,   tilt:0,    smile:0,   sL:1,   sR:1,    round:.30 },
+    angry:    { open:.85, tilt:.55,  smile:0,   sL:1,   sR:1,    round:.22 },
+    wink:     { open:1,   tilt:0,    smile:.25, sL:1,   sR:1,    round:.30, oR:.1 },
+    confused: { open:.9,  tilt:.15,  smile:0,   sL:.75, sR:1.15, round:.30, oL:.75 },
+    scared:   { open:1,   tilt:-.25, smile:0,   sL:1.15,sR:1.15, round:.40 },
+    bored:    { open:.5,  tilt:.12,  smile:0,   sL:1,   sR:1,    round:.20 },
+  };
+  const view = { open:1, tilt:0, smile:0, sL:1, sR:1, round:.28, glow:0, rgb:[59, 130, 246], oL:1, oR:1, decoA:0, decoK:'heart' };
+  const DECO = { love:'heart', excited:'star', laugh:'chev' };
+  let blinkAt = performance.now() + 2500, blinkStart = -1;
+
+  function rrect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  function drawEye(c, cx, cy, w, h, side, blink) {
+    c.save();
+    rrect(c, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * view.round); c.clip();
+    c.fillStyle = EYE; c.fillRect(cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4);
+    c.fillStyle = BG;
+    const oe = Math.min(view.open, 1) * blink * (side < 0 ? view.oL : view.oR);
+    const x0 = cx - w / 2 - 2, x1 = cx + w / 2 + 2, y0 = cy - h / 2 - 2;
+    const top = (1 - oe) * h * 0.6 + 2;
+    const t = view.tilt;
+    const lc = (side < 0 ? Math.max(0, -t) : Math.max(0, t)) * h;
+    const rc2 = (side < 0 ? Math.max(0, t) : Math.max(0, -t)) * h;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.lineTo(x1, y0 + top + rc2); c.lineTo(x0, y0 + top + lc); c.closePath(); c.fill();
+    const bot = (1 - oe) * h * 0.4;
+    if (bot > 0) c.fillRect(x0, cy + h / 2 + 2 - bot, w + 4, bot);
+    if (view.smile > 0.01) {
+      c.beginPath(); c.ellipse(cx, cy + h / 2 + h * 0.18, w * 0.62, h * view.smile * 0.9, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+
+  /* eyes that are shapes: heart, star, laughing chevrons */
+  function drawDeco(c, look) {
+    if (view.decoA < .03) return;
+    c.save(); c.globalAlpha *= view.decoA;
+    const k = view.decoK, pulse = 1 + Math.sin(performance.now() / 160) * .08;
+    for (const sx of [-80, 80]) {
+      c.save(); c.translate(sx + look, -4); c.scale(pulse, pulse);
+      if (k === 'heart') { c.fillStyle = '#ff5d6c'; c.beginPath(); c.moveTo(0, 46); c.bezierCurveTo(-70, -2, -38, -56, 0, -20); c.bezierCurveTo(38, -56, 70, -2, 0, 46); c.fill(); }
+      else if (k === 'star') { c.fillStyle = '#ffd35e'; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 22 : 52, an = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(an) * r, Math.sin(an) * r); } c.closePath(); c.fill(); }
+      else { const d = sx < 0 ? 1 : -1; c.strokeStyle = EYE; c.lineWidth = 16; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-34 * d, -36); c.lineTo(30 * d, 0); c.lineTo(-34 * d, 36); c.stroke(); }
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function drawRobot(now) {
     const c = rc, W = 560, H = 340;
-    c.clearRect(0, 0, W, H);
-    
-    c.fillStyle = '#0d1218';
-    c.beginPath(); c.roundRect(80, 50, 400, 240, 40); c.fill();
-    c.strokeStyle = '#2a3441'; c.lineWidth = 3; c.stroke();
-    
-    const eyeColor = state.connected ? '#8ee8ff' : '#4b5563';
-    c.fillStyle = eyeColor;
-    
-    if (state.expr === 'happy') {
-      c.beginPath(); c.arc(200, 140, 30, Math.PI, 0); c.strokeStyle = eyeColor; c.lineWidth = 8; c.stroke();
-      c.beginPath(); c.arc(360, 140, 30, Math.PI, 0); c.stroke();
-      c.beginPath(); c.arc(280, 190, 40, 0, Math.PI); c.stroke();
-    } else if (state.expr === 'sad') {
-      c.fillRect(170, 130, 60, 10);
-      c.fillRect(330, 130, 60, 10);
-      c.beginPath(); c.arc(280, 210, 40, Math.PI, 0); c.strokeStyle = eyeColor; c.lineWidth = 8; c.stroke();
-      c.beginPath(); c.arc(170, 145, 5, 0, Math.PI*2); c.fill(); 
-    } else if (state.expr === 'angry') {
-      c.beginPath(); c.moveTo(170, 110); c.lineTo(230, 130); c.strokeStyle = eyeColor; c.lineWidth = 8; c.stroke();
-      c.beginPath(); c.moveTo(390, 110); c.lineTo(330, 130); c.stroke();
-      c.beginPath(); c.arc(280, 210, 40, Math.PI, 0); c.stroke();
-    } else if (state.expr === 'sleepy') {
-      c.fillRect(170, 140, 60, 8);
-      c.fillRect(330, 140, 60, 8);
-      c.beginPath(); c.arc(280, 190, 15, 0, Math.PI*2); c.fill();
-    } else if (state.expr === 'surprised') {
-      c.beginPath(); c.arc(200, 140, 35, 0, Math.PI*2); c.fill();
-      c.beginPath(); c.arc(360, 140, 35, 0, Math.PI*2); c.fill();
-      c.beginPath(); c.arc(280, 200, 20, 0, Math.PI*2); c.strokeStyle = eyeColor; c.lineWidth = 6; c.stroke();
-    } else if (state.expr === 'curious') {
-      c.beginPath(); c.arc(200, 140, 20, 0, Math.PI*2); c.fill();
-      c.beginPath(); c.arc(360, 140, 40, 0, Math.PI*2); c.fill();
-      c.beginPath(); c.moveTo(260, 200); c.lineTo(300, 190); c.strokeStyle = eyeColor; c.lineWidth = 6; c.stroke();
-    } else {
-      c.beginPath(); c.arc(200, 140, 30, 0, Math.PI*2); c.fill();
-      c.beginPath(); c.arc(360, 140, 30, 0, Math.PI*2); c.fill();
-      c.fillRect(250, 190, 60, 8);
+    c.setTransform(.5, 0, 0, .5, 0, 0); c.clearRect(0, 0, W, H);
+    const tg = EP[state.expr] || EP.neutral;
+    for (const k of ['open', 'tilt', 'smile', 'sL', 'sR', 'round', 'oL', 'oR']) view[k] += ((tg[k] ?? 1) - view[k]) * 0.18;
+    const dk = DECO[state.expr]; view.decoA += ((dk ? 1 : 0) - view.decoA) * 0.18; if (dk) view.decoK = dk;
+    const rgb = hexToRgb(/^#[0-9a-f]{6}$/i.test(state.led) ? state.led : '#000000');
+    const g = state.connected ? state.bright / 100 : 0;
+    view.glow += (g - view.glow) * 0.15;
+    for (let i = 0; i < 3; i++) view.rgb[i] += (rgb[i] - view.rgb[i]) * 0.2;
+    const col = view.rgb.map(Math.round).join(',');
+
+    // blink
+    if (blinkStart < 0 && now > blinkAt) blinkStart = now;
+    let blink = 1;
+    if (blinkStart >= 0) {
+      const p = (now - blinkStart) / 170;
+      if (p >= 1) { blinkStart = -1; blinkAt = now + 2500 + Math.random() * 3500; }
+      else blink = 1 - Math.sin(Math.PI * p) * 0.95;
+    }
+
+    // LED glow
+    const gr = c.createRadialGradient(W / 2, 150, 20, W / 2, 150, 270);
+    gr.addColorStop(0, `rgba(${col},${(view.glow * 0.42).toFixed(3)})`); gr.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+
+    // base + LED ring
+    c.fillStyle = '#3a3160'; c.beginPath(); c.ellipse(W / 2, 292, 150, 24, 0, 0, Math.PI * 2); c.fill();
+    c.save(); c.lineWidth = 5;
+    c.strokeStyle = view.glow > 0.02 ? `rgba(${col},${(0.25 + 0.75 * view.glow).toFixed(2)})` : '#b9a4ff';
+    c.shadowColor = `rgba(${col},${view.glow.toFixed(2)})`; c.shadowBlur = 22 * view.glow;
+    c.beginPath(); c.ellipse(W / 2, 292, 150, 24, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+    c.fillStyle = '#2a2347'; c.fillRect(W / 2 - 34, 250, 68, 44);
+
+    // head (pseudo-3D yaw: shift + squash)
+    if (state.hw && !state.hw.enc) view.ang = (view.ang ?? state.angle) + (state.angle - (view.ang ?? state.angle)) * 0.2; else view.ang = state.angle;   // smooth the 10 Hz target when there is no encoder
+    const a = clamp(view.ang, -45, 45) * Math.PI / 180;
+    c.save();
+    c.translate(W / 2 + Math.sin(a) * 70 + (state.expr === 'scared' ? Math.sin(now / 35) * 4 : 0), 150); c.scale(Math.cos(a), 1);
+    if (!state.connected) c.globalAlpha = 0.4;
+    rrect(c, -190, -115, 380, 230, 48); c.fillStyle = '#1b1730'; c.fill();
+    c.lineWidth = 3; c.strokeStyle = '#b9a4ff'; c.stroke();
+    const look = Math.sin(a) * 16;
+    drawEye(c, -80 + look, -4, 92 * view.sL, 112 * view.sL, -1, blink);
+    drawEye(c, 80 + look, -4, 92 * view.sR, 112 * view.sR, 1, blink);
+    drawDeco(c, look);
+    c.restore();
+
+    if (!state.connected) { c.fillStyle = '#8b97a8'; c.font = '44px VT323,monospace'; c.textAlign = 'center'; c.fillText('OFFLINE', W / 2, 330); } else if (simMode) { c.fillStyle = '#b9a4ff'; c.font = '44px VT323,monospace'; c.textAlign = 'center'; c.fillText('', W / 2, 330); }
+    drawChart();
+    requestAnimationFrame(drawRobot);
+  }
+
+  function drawChart() {
+    const c = cc, W = 560, H = 130, L = 34, R = 8, T = 8, B = 16;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const y = v => T + (45 - v) / 90 * (H - T - B);
+    c.font = '16px VT323,monospace'; c.fillStyle = '#8b97a8'; c.textAlign = 'right'; c.lineWidth = 1;
+    for (const v of [-45, 0, 45]) {
+      c.strokeStyle = v === 0 ? '#2d3a4b' : '#1c2531'; c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke();
+      c.fillText(v + '°', L - 5, y(v) + 3);
+    }
+    if (history.length < 2) return;
+    const tEnd = history[history.length - 1].t, x = t => L + (t - (tEnd - 10)) / 10 * (W - L - R);
+    const line = (key, color, dash) => {
+      c.beginPath(); c.setLineDash(dash); c.strokeStyle = color; c.lineWidth = 2.5;
+      history.forEach((p, i) => { const px = x(p.t), py = y(p[key]); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+      c.stroke(); c.setLineDash([]);
+    };
+    c.beginPath(); c.strokeStyle = '#b9a4ff77'; c.lineWidth = 1.5; history.forEach((p, i) => { const px = x(p.t), py = y((p.u || 0) / 255 * 40); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke();
+    line('head', '#ff8fb8', [6, 4]);
+    if (!state.hw || state.hw.enc) line('angle', '#5ef2c0', []);
+    else { c.fillStyle = '#ffd35e'; c.textAlign = 'left'; c.fillText('no encoder yet: target only', L + 8, 22); }
+  }
+  requestAnimationFrame(drawRobot);
+
+  setConn('off', 'disconnected');
+
+
+  /* ---------- Claude brain: called straight from the browser with your own key ---------- */
+  const AI_MODEL = 'claude-haiku-5-5';
+  const SYS = `You are P.A.L., a small, warm desktop companion robot with a gentle, Baymax-like personality: kind, curious, a little playful, never sarcastic. You chat with one person like a friend: natural, short (one to three sentences), no lists, no emoji, no stage directions. Remember what they tell you (their name, mood, plans) and refer back to it. Now and then ask a small follow-up question so the conversation keeps flowing, but not every turn. Match their mood: comfort them when they are down, celebrate when they are happy, laugh when they joke. Your face must always show how you feel, so include an "expr" in almost every turn.
+Reply with ONLY one JSON object, no markdown: {"cmd":{...},"seq":[...],"reply":"..."}.
+cmd (include only what changes): "expr" is one of neutral, happy, curious, sleepy, surprised, sad, love, excited, angry, wink, confused, scared, bored, laugh. "led" is red, orange, yellow, green, cyan, blue, purple, pink, white, off, or #rrggbb. "bright" is 0 to 100. "head" is -45 (left) to 45 (right), 0 is centre.
+seq (optional): up to 8 quick moves played right as you start talking, to act things out (shake your head no, look around, dance, nod, sulk). Each step: {"head":degrees,"expr":"...","led":"...","ms":150 to 1500}.
+reply: what you say out loud.
+If "objects" is present, it lists what your camera sees, best guess first: mention it naturally.
+You can only show a face, change lights and turn your head. If asked for more, say so kindly.`;
+  const aiHist = [], sleep = ms => new Promise(r => setTimeout(r, ms));
+  function cleanCmd(k) {
+    const c = {}; if (!k || typeof k !== 'object') return c;
+    if (EXPRS.includes(k.expr)) c.expr = k.expr;
+    if (typeof k.led === 'string' && (k.led in SWATCHES || /^#[0-9a-f]{6}$/i.test(k.led))) c.led = k.led;
+    if (Number.isFinite(k.bright)) c.bright = clamp(Math.round(k.bright), 0, 100);
+    if (Number.isFinite(k.head)) c.head = clamp(Math.round(k.head), -45, 45);
+    return c;
+  }
+  async function askClaude(text, objects, key) {
+    const n = aiHist.length, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+    aiHist.push({ role:'user', content:JSON.stringify({ said:text, objects:objects || undefined, now:{ expr:state.expr, led:state.led, bright:state.bright, head:state.head } }) });
+    try {
+      const h = aiHist.slice(-20); while (h.length && h[0].role !== 'user') h.shift();
+      let r;
+      for (let i = 0; i < 2; i++) {                                  // one quick retry on overload / server errors
+        r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', signal:ctl.signal,
+          headers:{ 'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+          body:JSON.stringify({ model:AI_MODEL, max_tokens:400, system:SYS, messages:h }) });
+        if (r.status !== 429 && r.status < 500) break;
+        await sleep(900);
+      }
+      if (!r.ok) throw new Error(r.status === 401 ? 'bad API key' : 'HTTP ' + r.status);
+      const j = await r.json(), raw = (j.content || []).map(b => b.text || '').join('');
+      let o; try { o = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch { o = { cmd:{}, reply:raw.trim() }; }   // forgot the JSON? still say it
+      aiHist.push({ role:'assistant', content:raw });
+      const seq = (Array.isArray(o.seq) ? o.seq : []).slice(0, 8).map(q => Object.assign(cleanCmd(q), { ms:clamp(+(q && q.ms) || 300, 150, 1500) }));
+      return { cmd:cleanCmd(o.cmd), seq, reply:String(o.reply || '') };
+    } catch (e) { aiHist.length = n; throw e.name === 'AbortError' ? new Error('timed out') : e; }
+    finally { clearTimeout(to); }
+  }
+  $('keyBtn').onclick = () => { const v = $('aiKey').value.trim(); if (!v) return; try { localStorage.setItem('palKey', v); } catch {} $('aiKey').value = ''; setAi('Claude key saved, try talking to me'); log('sys', 'Claude brain enabled'); };
+  $('keyClr').onclick = () => { try { localStorage.removeItem('palKey'); } catch {} setAi('built-in rules'); log('sys', 'API key removed'); };
+  try { if (localStorage.getItem('palKey')) setAi('Claude ready'); } catch {}
+
+  /* ===== P.A.L. QUEST additions: simulator, PID panel, missions ===== */
+  /** Fake WebSocket: a simulated robot (motor + head physics + the same PID as the firmware). */
+  class FakeSock {
+    constructor() {
+      this.readyState = 0;
+      this.s = { expr:'neutral', led:'#3b82f6', bright:60, mode:'idle', head:0, armed:false, kp:4, ki:0, kd:0 };
+      this.p = { th:0, w:0, i:0, pa:0, df:0, t:0, n:0 };
+      setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen(); this.out({ type:'hello', robot:'SIM', fw:'sim', hw:{ motor:true, enc:true, led:true }, ...this.s }); }, 40);
+      this.tick = setInterval(() => this.step(), 10);
+    }
+    out(o) { setTimeout(() => { if (this.onmessage && this.readyState === 1) this.onmessage({ data:JSON.stringify(o) }); }, 8 + Math.random() * 10); }
+    step() {
+      const s = this.s, p = this.p, Ts = .01, e = s.head - p.th; let u = 0;
+      if (s.armed) {
+        const dm = (p.th - p.pa) / Ts; p.pa = p.th; p.df += .3 * (dm - p.df);
+        const P = s.kp * e, D = -s.kd * p.df; u = P + p.i + D;
+        if (!((u > 255 && e > 0) || (u < -255 && e < 0))) p.i = clamp(p.i + s.ki * e * Ts, -150, 150);   // anti-windup
+        u = clamp(P + p.i + D, -255, 255); if (Math.abs(e) < .4) u = 0;
+      } else { p.i = 0; p.pa = p.th; }
+      const drive = Math.abs(u) < 30 ? 0 : u;                       // stiction dead zone
+      p.w += ((3.5 * drive - p.w) / .08) * Ts; if (!drive) p.w *= .8; // first-order motor
+      p.th = clamp(p.th + p.w * Ts, -90, 90);
+      if (s.armed && Math.abs(p.th) > 65) { s.armed = false; this.out({ type:'error', code:'limit', msg:'head passed 65°, motor disarmed' }); }
+      if (++p.n % 2 === 0 && this.readyState === 1 && this.onmessage) {
+        p.t += .02;
+        this.onmessage({ data:JSON.stringify({ type:'telemetry', t:p.t, head:s.head, angle:Math.round(p.th / .24) * .24, u:Math.round(u), armed:s.armed }) });
+      }
+    }
+    send(raw) {
+      const m = JSON.parse(raw), s = this.s;
+      if (m.type === 'ping') return this.out({ type:'pong', id:m.id });
+      if (m.arm !== undefined) s.armed = !!m.arm; if (m.estop) s.armed = false;
+      for (const k of ['expr', 'bright', 'mode', 'kp', 'ki', 'kd']) if (m[k] !== undefined) s[k] = m[k];
+      if (m.head !== undefined) s.head = clamp(m.head, -45, 45);
+      if (m.led !== undefined) s.led = SWATCHES[m.led] || m.led;
+      if (m.zero) { this.p.th = 0; this.p.w = 0; }
+      this.out({ type:'state', id:m.id, ...s });
+    }
+    push() { this.p.th += 20; this.p.w = 0; }
+    close() { clearInterval(this.tick); this.readyState = 3; if (this.onclose) this.onclose(); }
+  }
+
+  /* ---- PID panel ---- */
+  const GAINS = [['kp', 0, 20, .1], ['ki', 0, 10, .05], ['kd', 0, 1.5, .01]];
+  const sendGain = throttle((k, v) => cmd({ [k]:v }), 100);
+  GAINS.forEach(([k, lo, hi, st]) => {
+    const r = document.createElement('div'); r.className = 'gr';
+    r.innerHTML = `<span>${k.toUpperCase()}</span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}" aria-label="${k}"><b id="${k}v"></b>`;
+    $('gains').appendChild(r);
+    $(k).addEventListener('input', e => { state[k] = +e.target.value; syncPid(); sendGain(k, +e.target.value); });
+  });
+  function syncPid() {
+    for (const [k] of GAINS) { if (document.activeElement !== $(k)) $(k).value = state[k]; $(k + 'v').textContent = (+state[k]).toFixed(k === 'kp' ? 1 : 2); }
+    $('armBtn').textContent = state.armed ? 'Disarm' : 'Arm'; $('armBtn').classList.toggle('active', state.armed);
+  }
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const [kp, ki, kd] = b.dataset.p.split(',').map(Number); Object.assign(state, { kp, ki, kd }); syncPid(); cmd({ kp, ki, kd }); });
+  $('saveBtn').onclick = () => { cmd({ save:true }); log('sys', 'gains sent to robot memory'); };
+  $('simBtn').onclick = () => { simMode = true; wantConnected = true; connect(); $('simBtn').classList.add('active'); };
+  $('armBtn').onclick = () => cmd({ arm:!state.armed });
+  const estop = () => { cancelSeq(); state.armed = false; syncControls(); cmd({ estop:true, arm:false }); log('err', 'E-STOP'); };
+  $('stopBtn').onclick = estop;
+  addEventListener('keydown', e => { if (e.code === 'Space' && $('welcome').hidden && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); estop(); } });
+
+  /* ---- missions: step response + disturbance recovery ---- */
+  const GOAL = { os:10, ts:1.0, sse:1.0, rec:1.0 };   // edit when your proposal's [X] targets are fixed
+  let test = null, pushRec = null, lastHead = null, headT = 0, xp = 0, best = 0;
+  try { best = +localStorage.getItem('palBest') || 0; } catch {}
+  const star = ok => ok ? '<span style="color:var(--warn)">★</span>' : '<span class="muted">☆</span>';
+  function addXp(n) { xp += n; if (xp > best) { best = xp; try { localStorage.setItem('palBest', best); } catch {} } $('xp').textContent = `XP ${xp} · best ${best}`; }
+  $('xp').textContent = `XP 0 · best ${best}`;
+  $('step').onclick = () => {
+    if (!state.armed) return log('warn', 'ARM the motor first');
+    test = { ph:'home', t0:null, ok:null }; $('res').textContent = 'Homing, then stepping to 30°...'; cmd({ head:0 }); };
+  $('push').onclick = () => {
+    if (!state.armed) return log('warn', 'ARM the motor first');
+    if (ws && ws.push) { ws.push(); log('sys', 'sim push: +20°'); } else log('sys', 'push the head by hand now'); };
+  function feed(m) {
+    if (test) {
+      if (test.ph === 'home') {
+        if (test.t0 === null) test.t0 = m.t;
+        if (Math.abs(m.angle) < 1.5) { if (test.ok === null) test.ok = m.t; if (m.t - test.ok > .5) startRun(m); } else test.ok = null;
+        if (m.t - test.t0 > 5) startRun(m);
+      } else { const t = m.t - test.s; test.d.push([t, m.angle]); if (t > 3) finishStep(); }
+      return;
+    }
+    if (m.head !== lastHead) { lastHead = m.head; headT = m.t; pushRec = null; }   // push detector: error jumps while target is still
+    const e = Math.abs(m.head - m.angle);
+    if (m.t - headT > 1.5) {
+      if (!pushRec) { if (e > 4) pushRec = { t0:m.t, ok:null }; }
+      else if (e < 1.5) {
+        if (pushRec.ok === null) pushRec.ok = m.t;
+        if (m.t - pushRec.ok > .2) { const r = pushRec.ok - pushRec.t0, k = r <= GOAL.rec; pushRec = null;
+          $('res').innerHTML = `<div>RECOVERY ${r.toFixed(2)}s ${star(k)}</div>`;
+          $('coach').textContent = k ? 'Boss defeated! Stiff and steady.' : 'Slow recovery. More Kp, or a little Ki.'; addXp(k ? 150 : 30); }
+      } else pushRec.ok = null;
+      if (pushRec && m.t - pushRec.t0 > 8) pushRec = null;
     }
   }
-  
-  sync();
+  function startRun(m) { test = { ph:'run', s:m.t, d:[] }; cmd({ head:30 }); }
+  function finishStep() {
+    const d = test.d, F = 30; test = null;
+    const pk = Math.max(...d.map(x => x[1])), os = Math.max(0, (pk - F) / F * 100);
+    const a = d.find(x => x[1] >= .1 * F), b = d.find(x => x[1] >= .9 * F), rise = a && b ? b[0] - a[0] : null;
+    let ls = 0; d.forEach(x => { if (Math.abs(x[1] - F) > .6) ls = x[0]; });
+    const settle = Math.abs(d[d.length - 1][1] - F) > .6 ? null : ls;
+    const tail = d.filter(x => x[0] > 2.5), sse = tail.reduce((q, x) => q + Math.abs(F - x[1]), 0) / Math.max(1, tail.length);
+    const k = [os <= GOAL.os, settle !== null && settle <= GOAL.ts, sse <= GOAL.sse];
+    $('res').innerHTML = `<div>RISE ${rise === null ? 'never' : rise.toFixed(2) + 's'}</div><div>OVERSHOOT ${os.toFixed(0)}% ${star(k[0])}</div><div>SETTLE ${settle === null ? 'never' : settle.toFixed(2) + 's'} ${star(k[1])}</div><div>END ERROR ${sse.toFixed(1)}° ${star(k[2])}</div>`;
+    $('coach').textContent = pk < 3 ? 'Head barely moved. Check ARM, wiring and motor direction.'
+      : rise === null ? 'Never arrived. Raise Kp.'
+      : os > GOAL.os ? (settle === null ? 'Wobbling! Add Kd to damp it, or lower Kp.' : 'Overshoot. Raise Kd a little.')
+      : sse > GOAL.sse ? 'Stuck short of the target. Add a pinch of Ki.'
+      : settle === null || settle > GOAL.ts ? 'Slow to settle. Tune Kp and Kd together.' : 'Clean run! Now try PUSH.';
+    addXp(k.filter(Boolean).length * 100); cmd({ head:0 });
+  }
+
+
+  /* ---- what the robot says is really wired: lock features that have no hardware ---- */
+  let hwKey = '';
+  function syncHw() {
+    const hw = state.hw, noMotor = state.connected && !!hw && !(hw.motor && hw.enc);
+    document.querySelector('main').classList.toggle('nomotor', noMotor);
+    $('ledNote').hidden = !(state.connected && !simMode && hw && !hw.led);
+    const lock = ['armBtn', 'step', 'push', 'saveBtn', 'kp', 'ki', 'kd'];
+    for (const id of lock) { $(id).disabled = noMotor; $(id).title = noMotor ? 'Needs the motor and encoder (not enabled in the firmware yet)' : ''; }
+    document.querySelectorAll('[data-p]').forEach(b => b.disabled = noMotor);
+    const key = noMotor ? 'nomotor' : '';
+    if (key !== hwKey) { hwKey = key; if (noMotor) $('coach').textContent = 'Motor and encoder are not enabled yet, so Arm and the PID tests are locked. Expressions, modes, the OLED face and the AI all work now.'; }
+  }
+
+  setConn('off', 'disconnected');
+
+  /* ---- welcome screen ---- */
+  const wel = $('welcome'), wc = $('wface').getContext('2d');
+  $('wUrl').value = $('url').value;
+  (function wf(ms) {
+    if (wel.hidden) return;
+    const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, t = RM ? 2 : ms / 1000, c = wc, P = t % 6;
+    const S = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const ease = x => x * x * (3 - 2 * x);
+    const lift = P < .8 ? ease(P / .8) : P < 4 ? 1 : P < 4.8 ? 1 - ease((P - 4) / .8) : 0;   // 0 = arm down, 1 = arm up
+    const waving = lift > .95, heart = P > 4.8, happy = lift > .5 || heart;
+    const OL = '#0d0a1c', WH = '#fff4ec', SH = '#e3d5f5', PK = '#ff8fb8';
+    c.clearRect(0, 0, 96, 96);
+    S(30, 90, 36, 3, '#0d0a1c66');                                    // floor shadow
+    c.save(); c.translate(0, Math.round(Math.sin(t * 3) * 1.2));     // gentle bob
+    S(35, 80, 10, 5, PK); S(51, 80, 10, 5, PK);                         // feet
+    S(32, 52, 32, 30, OL); S(34, 54, 28, 26, WH); S(34, 72, 28, 8, SH); // body
+    S(39, 60, 18, 9, '#2a2347');                                       // chest panel, three LEDs take turns
+    const k = Math.floor(t * 2) % 3;
+    ['#ff8fb8', '#b9a4ff', '#5ef2c0'].forEach((col, i) => S(41 + i * 5, 62, 3, 3, i === k ? col : col + '77'));
+    S(28, 56, 5, 16, OL); S(29, 57, 3, 14, WH); S(28, 71, 5, 5, PK);   // resting arm
+    const a = (150 - 110 * lift + (waving ? 22 * Math.sin(t * 10) : 0)) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+    for (let i = 0; i <= 15; i++) S(63 + dx * i - 2, 60 + dy * i - 2, 5, 5, OL);   // waving arm
+    for (let i = 0; i <= 15; i++) S(63 + dx * i - 1, 60 + dy * i - 1, 3, 3, WH);
+    const hx = 63 + dx * 16, hy = 60 + dy * 16; S(hx - 3, hy - 3, 6, 6, OL); S(hx - 2, hy - 2, 4, 4, PK);
+    S(22, 28, 5, 14, OL); S(23, 29, 3, 12, PK); S(69, 28, 5, 14, OL); S(70, 29, 3, 12, PK);   // ear pieces
+    S(25, 16, 46, 38, OL); S(27, 18, 42, 34, WH); S(27, 48, 42, 4, SH);                       // head
+    S(32, 22, 32, 26, '#1b1730'); S(31, 23, 34, 24, '#1b1730');                              // visor
+    const ph = (t * 1000) % 3200, bf = ph > 3050 ? Math.abs(ph - 3125) / 75 : 1;
+    for (const x of [39, 57]) {
+      if (happy) { for (let d = -4; d <= 4; d++) S(x + d, 36 - (4 - Math.abs(d)) * .9, 1, 2, PK); }
+      else { const h = Math.max(2, Math.round(11 * bf)); S(x - 3, 35 - h / 2, 7, h, PK); S(x - 4, 36 - h / 2, 9, h - 2, PK);
+        if (bf === 1) S(x - 2, 32, 2, 2, WH); }
+    }
+    S(33, 41, 5, 2, '#ff8fb8aa'); S(58, 41, 5, 2, '#ff8fb8aa');                              // cheeks
+    if (happy) { S(46, 42, 4, 1, PK); S(45, 41, 1, 1, PK); S(50, 41, 1, 1, PK); } else S(47, 42, 2, 1, PK);
+    if (heart) {                                                                               // heart floats up
+      const q = (P - 4.8) / 1.2, y0 = Math.round(14 - q * 12);
+      ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'].forEach((row, r) => [...row].forEach((ch, i) => { if (ch === 'X') S(44 + i, y0 + r, 1, 1, '#ff5d6c'); }));
+    }
+    c.restore();
+    const msg = lift > .3 ? 'Hello!' : 'Nice to meet you!';
+    if ($('wsay').textContent !== msg) $('wsay').textContent = msg;
+    if (!RM) requestAnimationFrame(wf);
+  })(0);
+  const closeWelcome = () => { wel.hidden = true; };
+  $('wStart').onclick = closeWelcome;
+  $('wRobot').onclick = () => { $('url').value = $('wUrl').value.trim(); simMode = false; wantConnected = true; $('simBtn').classList.remove('active'); connect(); closeWelcome(); };
+  $('wUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); $('wRobot').click(); } });
+  addEventListener('keydown', e => { if (!wel.hidden && (e.key === 'Enter' || e.code === 'Space') && !/INPUT/.test(e.target.tagName)) { e.preventDefault(); closeWelcome(); } });
+  $('wStart').focus();
+
+
+  /* ===== richer language: more feelings, synonyms, small talk, motion routines ===== */
+  Object.assign(EXPR_WORDS, {
+    joy:'happy', joyful:'happy', pleased:'happy', cheerful:'happy', delighted:'happy', smiling:'happy', cheer:'happy', grin:'happy',
+    love:'love', adore:'love', loving:'love', hearts:'love', heart:'love', crush:'love', kiss:'love', hug:'love',
+    excited:'excited', thrilled:'excited', hyped:'excited', pumped:'excited', yay:'excited', woohoo:'excited', celebrate:'excited', fantastic:'excited',
+    angry:'angry', mad:'angry', furious:'angry', annoyed:'angry', grumpy:'angry', irritated:'angry', rage:'angry',
+    wink:'wink', winking:'wink', flirt:'wink',
+    confused:'confused', puzzled:'confused', unsure:'confused', huh:'confused', perplexed:'confused',
+    scared:'scared', afraid:'scared', frightened:'scared', nervous:'scared', terrified:'scared', spooked:'scared', scary:'scared', fear:'scared',
+    bored:'bored', boring:'bored', meh:'bored', uninterested:'bored',
+    laugh:'laugh', laughing:'laugh', lol:'laugh', haha:'laugh', hehe:'laugh', giggle:'laugh', hilarious:'laugh', lmao:'laugh',
+    unhappy:'sad', upset:'sad', gloomy:'sad', cry:'sad', crying:'sad', depressed:'sad', miserable:'sad', lonely:'sad', heartbroken:'sad',
+    wow:'surprised', whoa:'surprised', shocked:'surprised', startled:'surprised', astonished:'surprised', omg:'surprised', gasp:'surprised',
+    drowsy:'sleepy', yawn:'sleepy', exhausted:'sleepy', nap:'sleepy',
+    wonder:'curious', interested:'curious', hmm:'curious', hmmm:'curious', interesting:'curious',
+    calm:'neutral', relax:'neutral', relaxed:'neutral', serious:'neutral' });
+  const COLOR_ALIAS = { violet:'purple', magenta:'pink', turquoise:'cyan', teal:'cyan', aqua:'cyan', gold:'yellow', amber:'yellow', lime:'green', lavender:'purple', rose:'pink', crimson:'red' };
+  const SEQ = {
+    no:     [-25, 25, -25, 25, 0].map(h => ({ head:h, ms:260 })),
+    yes:    [{ expr:'happy', head:8, ms:200 }, { head:-8, ms:200 }, { head:8, ms:200 }, { head:0, ms:200 }],
+    around: [{ expr:'curious', head:-35, ms:700 }, { head:35, ms:900 }, { head:0, ms:500 }],
+    dance:  [{ expr:'excited', led:'pink', head:-30, ms:320 }, { led:'purple', head:30, ms:320 }, { led:'cyan', head:-30, ms:320 }, { led:'yellow', head:30, ms:320 }, { led:'green', head:-20, ms:320 }, { led:'pink', head:20, ms:320 }, { expr:'happy', head:0, ms:300 }] };
+  const MOVE_SAY = { no:'No, no, no.', yes:'Mm-hmm, yes!', around:'Let me have a look around.', dance:'Time to dance!' };
+  const EMO_SAY = { happy:['I am happy!', 'Yay, feeling great!'], love:['Aww, my heart is full.', 'I feel so warm inside.'], excited:['Wooo! I am so excited!', 'This is so much fun!'],
+    sad:['Oh... I feel a little sad.', 'Sniff. I am a bit down.'], angry:['Grrr. I am not happy about this.', 'Hmph. I am cross.'], wink:['Wink wink.', 'Hehe, got you.'],
+    confused:['Hmm? I am confused.', 'Wait, what is going on?'], scared:['Eek! That is scary!', 'I am a little nervous...'], bored:['Hmm... so boring.', 'Yawn. Nothing is happening.'],
+    laugh:['Hahaha! That is funny!', 'Hehe, I cannot stop laughing.'], sleepy:['Yawn... I am sleepy.', 'So sleepy...'], surprised:['Oh! Wow!', 'Whoa, I did not expect that!'],
+    curious:['Ooh, I am curious!', 'Hmm, interesting...'], neutral:['Okay, back to normal.', 'Calm and steady.'] };
+  const TALK = [
+    [/\b(hello|hi|hey|good (morning|afternoon|evening))\b/, { expr:'happy' }, ['Hello! It is nice to see you.', 'Hi there! How are you feeling?', 'Hey! I was hoping you would come back.']],
+    [/\bhow are you\b|\bhow do you feel\b/, { expr:'happy' }, ['I am doing well, thank you. How are you?']],
+    [/\b(thank(s| you)|appreciate)\b/, { expr:'happy' }, ['You are very welcome.', 'Happy to help!']],
+    [/\bi love you\b|\blove you\b/, { expr:'love', led:'pink' }, ['Aww, I care about you too.', 'That makes my lights glow. I like you too.']],
+    [/\b(good job|well done|great job|nice work|you did (great|well|good)|proud of you|awesome|amazing)\b/, { expr:'excited' }, ['Thank you! That makes me very happy.', 'Yay! I will keep trying my best.']],
+    [/\b(sorry|my bad)\b/, { expr:'happy' }, ['It is okay. No problem at all.']],
+    [/\b(i am|i'm|im) (sad|upset|down|depressed|lonely|stressed|anxious|tired)\b/, { expr:'sad', led:'blue' }, ['I am sorry you feel that way. I am here with you. Do you want to talk about it?']],
+    [/\b(who are you|your name|what are you)\b/, { expr:'curious' }, ['I am P.A.L., your personal companion robot. I live inside an ESP32 and I am learning to hold my head steady.']],
+    [/\bjoke\b|\bmake me laugh\b/, { expr:'laugh' }, ['Why did the robot go to school? To improve its processing.', 'I told my encoder a joke, but it just kept counting.']],
+    [/\b(i hate you|stupid|dumb|ugly|shut up)\b/, { expr:'sad', led:'blue' }, ['That hurts my feelings a little, but I forgive you.']],
+    [/\b(good night|goodnight|go to sleep|sleep now)\b/, { expr:'sleepy', bright:10 }, ['Good night. Sleep well.']],
+    [/\b(wake up)\b/, { expr:'happy', bright:60 }, ['Good morning! I am awake.']],
+    [/\b(bye|goodbye|see you)\b/, { expr:'sad' }, ['Goodbye! Come back soon.']],
+    [/\b(what can you do|help me|what do you do)\b/, { expr:'curious' }, ['I can show feelings, change my light colour, turn my head, and look at things with the camera. Try: be excited, look left and turn purple, dance, or what is this?']] ];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function parseIntentX(text) {
+    let t = String(text).toLowerCase();
+    for (const [w, c] of Object.entries(COLOR_ALIAS)) t = t.replace(new RegExp('\\b' + w + '\\b', 'g'), c);
+    t = t.replace(/\b(please|could you|can you|would you|will you)\b/g, ' ');
+    const c = parseIntent(t) || {};
+    const m = /\b(shake (your )?head|say no|disagree)\b/.test(t) ? 'no' : /\b(nod|say yes|agree)\b/.test(t) ? 'yes'
+      : /\b(look around|scan the room|search the room)\b/.test(t) ? 'around' : /\b(dance|boogie|groove|party)\b/.test(t) ? 'dance' : '';
+    if (m) { c.seq = SEQ[m]; c.seqName = m; }
+    return Object.keys(c).length ? c : null;
+  }
+  function quickMood(text, local) {
+    if (local && local.expr) return local.expr;
+    const t = String(text).toLowerCase();
+    if (/\b(thank|great|good job|well done|proud|nice|awesome|amazing|love)\b/.test(t)) return 'happy';
+    if (/\b(sorry|hate|stupid|dumb|ugly|shut up|bad robot)\b/.test(t)) return 'sad';
+    if (/\?\s*$|^(why|how|what|who|where|when)\b/.test(t)) return 'curious';
+    return null;
+  }
+  let seqTok = 0;
+  const cancelSeq = () => { seqTok++; };
+  function headHint(c) {
+    if (c.head !== undefined && c.head !== 0 && state.connected && !state.armed && !hintShown) { hintShown = true; log('warn', 'The head only turns when the motor is ARMED. Press Arm first.'); }
+  }
+  async function runSeq(steps) {
+    if (!steps || !steps.length) return;
+    if (test) { log('warn', 'skipping motion: a mission is running'); return; }
+    const my = ++seqTok;
+    for (const st of steps) {
+      if (my !== seqTok || !state.connected) return;
+      const { ms, ...c } = st; if (Object.keys(c).length) { cmd(c); headHint(c); }
+      await sleep(ms || 300);
+    }
+  }
+  $('chatMode').onchange = e => { chatMode = e.target.checked; if (chatMode) { $('speak').checked = true; if (startListening) startListening(); } };
+
+  /* ---- link health: honest status, watchdog, hints ---- */
+  const HINT = {
+    limit:'Head ran past its limit. Motor or encoder direction is probably reversed: flip MOTOR_INVERT or ENC_INVERT in the firmware.',
+    stall:'Motor was driven but the encoder did not move. Check the encoder wires (A=34, B=35), its power, and the L298N.',
+    link:'Lost contact with this page, so the motor was disarmed for safety.',
+    nohw:'The firmware says the motor and encoder are not enabled. Set HAS_MOTOR and HAS_ENCODER to 1 once they are wired.' };
+  setInterval(() => {
+    $('hz').textContent = state.connected ? rxCount : '–'; rxCount = 0;
+    if (!simMode && state.connected && performance.now() - lastRx > 3000) {     // half-open link: the browser would take minutes to notice
+      log('err', 'no signal from the robot for 3 s, reconnecting'); state.armed = false; syncControls(); connect();
+    }
+  }, 1000);
+
+  syncControls();
+  connect();
 })();
 </script>
 </body>
