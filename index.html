@@ -593,9 +593,9 @@ function parseIntent(text) {
 
     const selectedVoice = $('voiceSelect') ? $('voiceSelect').value : "EXAVITQu4vr4xnSDxMaL";
 
-    if (ELEVENLABS_API_KEY && ELEVENLABS_API_KEY !== "YOUR_API_KEY_HERE") {
+    if (ELEVENLABS_API_KEY && ELEVENLABS_API_KEY !== "sk_372920c322e195ae91f97835e366732ecf8edba2aa5d1905") {
       try {
-        const proxyUrl = 'https://corsproxy.io/?';
+        const proxyUrl = 'https://api.allorigins.win/raw?url=';
         const targetUrl = encodeURIComponent(`https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}`);
         
         const response = await fetch(proxyUrl + targetUrl, {
@@ -714,8 +714,7 @@ function parseIntent(text) {
     scared:   { open:1,   tilt:-.25, smile:0,   sL:1.15,sR:1.15, round:.40 },
     bored:    { open:.5,  tilt:.12,  smile:0,   sL:1,   sR:1,    round:.20 },
   };
-  const view = { open:1, tilt:0, smile:0, sL:1, sR:1, round:.28, glow:0, rgb:[59, 130, 246], oL:1, oR:1, decoA:0, decoK:'heart' };
-  const DECO = { love:'heart', excited:'star', laugh:'chev' };
+    const view = { open:1, tilt:0, smile:0, sL:1, sR:1, round:.28, glow:0, rgb:[59, 130, 246], oL:1, oR:1, decoA:0, decoK:'' };
   let blinkAt = performance.now() + 2500, blinkStart = -1;
 
   function rrect(c, x, y, w, h, r) {
