@@ -780,7 +780,7 @@ cmd (include only what changes): "expr" is one of neutral, happy, curious, sleep
 seq (optional): up to 8 quick moves played right as you start talking, to act things out (shake your head no, look around, dance, nod, sulk). Each step: {"head":degrees,"expr":"...","led":"...","ms":150 to 1500}.
 reply: what you say out loud.
 If "objects" is present, it lists what your camera sees, best guess first: mention it naturally.
-You can only show a face, change lights and turn your head. If asked for more, say so kindly.`;
+You can search the web for current facts such as weather or news, and keep the spoken reply short. Always end with the JSON object only. Apart from searching, you can only show a face, change lights and turn your head. If asked for more, say so kindly.`;
   const aiHist = [], sleep = ms => new Promise(r => setTimeout(r, ms));
   function cleanCmd(k) {
     const c = {}; if (!k || typeof k !== 'object') return c;
@@ -791,7 +791,7 @@ You can only show a face, change lights and turn your head. If asked for more, s
     return c;
   }
   async function askClaude(text, objects, key) {
-    const n = aiHist.length, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+    const n = aiHist.length, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
     aiHist.push({ role:'user', content:JSON.stringify({ said:text, objects:objects || undefined, now:{ expr:state.expr, led:state.led, bright:state.bright, head:state.head } }) });
     try {
       const h = aiHist.slice(-20); while (h.length && h[0].role !== 'user') h.shift();
@@ -799,7 +799,7 @@ You can only show a face, change lights and turn your head. If asked for more, s
       for (let i = 0; i < 2; i++) {                                  // one quick retry on overload / server errors
         r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', signal:ctl.signal,
           headers:{ 'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
-          body:JSON.stringify({ model:AI_MODEL, max_tokens:400, system:SYS, messages:h }) });
+          body:JSON.stringify({ model:AI_MODEL, max_tokens:600, system:SYS, tools:[{ type:'web_search_20250305', name:'web_search', max_uses:2 }], messages:h }) });
         if (r.status !== 429 && r.status < 500) break;
         await sleep(900);
       }
