@@ -206,6 +206,17 @@ main.nomotor #missions,main.nomotor #pidBlock{opacity:.45}
           <label class="chk"><input type="checkbox" id="chatMode"> chat mode (hands-free)</label>
           <span class="muted" id="aiStatus">AI: not used yet</span>
         </div>
+               <div class="row" style="margin-top:8px">
+          <span class="muted">Voice:</span>
+          <select id="voiceSelect" style="background:var(--card2); color:var(--text); border:0; padding:8px; font:inherit; flex:1;">
+            <option value="n7Wi4g1bhpw4Bs8HK5ph">Gigi (Sweet & Cute)</option>
+            <option value="qrcHUXM58k6UZG4mHyR0">Aspyn (Bright)</option>
+            <option value="1jR8l3dNgd4OQs6kxgaF">Auri (Soft)</option>
+            <option value="Jr72SE8p9OcJmr8hyX0D">Chutki (Playful)</option>
+            <option value="XjGYkUkzth8BPs29fmcV">Teddy Twinkle (Adorable)</option>
+            <option value="EXAVITQu4vr4xnSDxMaL">Bella (Classic)</option>
+          </select>
+        </div>
         <div class="row" style="margin-top:8px"><input type="password" id="aiKey" placeholder="Anthropic API key (sk-ant-...) to turn on the Claude brain" autocomplete="off" aria-label="Anthropic API key"><button id="keyBtn">Save key</button><button id="keyClr">Clear</button></div>
         <div class="muted" style="margin-top:4px">The key is stored only in this browser. Do not share this file after pasting it in a shared copy.</div>
       </div>
@@ -225,6 +236,7 @@ main.nomotor #missions,main.nomotor #pidBlock{opacity:.45}
    =================================================================== */
 // <intent>
 const NUMBER_WORDS = { five:5, ten:10, fifteen:15, twenty:20, thirty:30, forty:40, 'forty five':45, fortyfive:45 };
+const ELEVENLABS_API_KEY = "sk_372920c322e195ae91f97835e366732ecf8edba2aa5d1905"; // Paste your ElevenLabs key here
 const EXPR_WORDS = { happy:'happy', smile:'happy', glad:'happy', curious:'curious', sleepy:'sleepy',
   tired:'sleepy', sleep:'sleepy', surprised:'surprised', surprise:'surprised', sad:'sad',
   neutral:'neutral', normal:'neutral' };
@@ -571,14 +583,60 @@ function parseIntent(text) {
 
   /* ---------- voice / typed ---------- */
   let speakTimer = null;
-  function speakAndIdle(reply) {
+   async function speakAndIdle(reply) {
     clearTimeout(speakTimer);
     const done = () => { cmd({ mode:'idle' }); if (chatMode && startListening) setTimeout(startListening, 450); };
     if (!reply) return done();
+    
     cmd({ mode:'speaking' });
-    if ($('speak').checked && 'speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(reply); u.onend = u.onerror = done; speechSynthesis.speak(u);
-    } else speakTimer = setTimeout(done, 800 + reply.length * 45);
+    if (!$('speak').checked) return done();
+
+    const selectedVoice = $('voiceSelect') ? $('voiceSelect').value : "EXAVITQu4vr4xnSDxMaL";
+
+    if (ELEVENLABS_API_KEY && ELEVENLABS_API_KEY !== "YOUR_API_KEY_HERE") {
+      try {
+        const proxyUrl = 'https://corsproxy.io/?';
+        const targetUrl = encodeURIComponent(`https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}`);
+        
+        const response = await fetch(proxyUrl + targetUrl, {
+          method: 'POST',
+          headers: {
+            'Accept': 'audio/mpeg',
+            'Content-Type': 'application/json',
+            'xi-api-key': ELEVENLABS_API_KEY
+          },
+          body: JSON.stringify({
+            text: reply,
+            model_id: "eleven_monolingual_v1",
+            voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+          })
+        });
+
+        if (!response.ok) throw new Error("ElevenLabs API error");
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        
+        audio.onended = () => { URL.revokeObjectURL(audioUrl); done(); };
+        audio.onerror = () => { URL.revokeObjectURL(audioUrl); done(); };
+        
+        audio.play();
+        return; 
+      } catch (err) {
+        console.warn("ElevenLabs failed, falling back to browser voice", err);
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(reply); 
+      u.rate = 1.1; 
+      u.pitch = 1.8; 
+      u.onend = u.onerror = done; 
+      speechSynthesis.speak(u);
+    } else {
+      speakTimer = setTimeout(done, 800 + reply.length * 45);
+    }
   }
   function showReply(t) {
   // If it's a JSON string, only show the 'reply' part.
