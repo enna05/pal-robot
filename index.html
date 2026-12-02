@@ -206,7 +206,7 @@ main.nomotor #missions,main.nomotor #pidBlock{opacity:.45}
           <label class="chk"><input type="checkbox" id="chatMode"> chat mode (hands-free)</label>
           <span class="muted" id="aiStatus">AI: not used yet</span>
         </div>
-               <div class="row" style="margin-top:8px">
+        <div class="row" style="margin-top:8px">
           <span class="muted">Voice:</span>
           <select id="voiceSelect" style="background:var(--card2); color:var(--text); border:0; padding:8px; font:inherit; flex:1;">
             <option value="n7Wi4g1bhpw4Bs8HK5ph">Gigi (Sweet & Cute)</option>
@@ -219,6 +219,7 @@ main.nomotor #missions,main.nomotor #pidBlock{opacity:.45}
         </div>
         <div class="row" style="margin-top:8px"><input type="password" id="aiKey" placeholder="Anthropic API key (sk-ant-...) to turn on the Claude brain" autocomplete="off" aria-label="Anthropic API key"><button id="keyBtn">Save key</button><button id="keyClr">Clear</button></div>
         <div class="muted" style="margin-top:4px">The key is stored only in this browser. Do not share this file after pasting it in a shared copy.</div>
+        <div class="row" style="margin-top:8px"><input type="text" id="aiAgent" placeholder="Agent ID (agent_...) to read your Claude agent's instructions" spellcheck="false" aria-label="Agent ID"><button id="agentBtn">Save agent</button><button id="agentClr">Clear</button></div>
       </div>
     </section>
   </div>
@@ -583,11 +584,11 @@ function parseIntent(text) {
 
   /* ---------- voice / typed ---------- */
   let speakTimer = null;
-   async function speakAndIdle(reply) {
+  async function speakAndIdle(reply) {
     clearTimeout(speakTimer);
     const done = () => { cmd({ mode:'idle' }); if (chatMode && startListening) setTimeout(startListening, 450); };
     if (!reply) return done();
-    
+
     cmd({ mode:'speaking' });
     if (!$('speak').checked) return done();
 
@@ -597,7 +598,7 @@ function parseIntent(text) {
       try {
         const proxyUrl = 'https://corsproxy.io/?';
         const targetUrl = encodeURIComponent(`https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}`);
-        
+
         const response = await fetch(proxyUrl + targetUrl, {
           method: 'POST',
           headers: {
@@ -617,22 +618,22 @@ function parseIntent(text) {
         const audioBlob = await response.blob();
         const audioUrl = URL.createObjectURL(audioBlob);
         const audio = new Audio(audioUrl);
-        
+
         audio.onended = () => { URL.revokeObjectURL(audioUrl); done(); };
         audio.onerror = () => { URL.revokeObjectURL(audioUrl); done(); };
-        
+
         audio.play();
-        return; 
+        return;
       } catch (err) {
         console.warn("ElevenLabs failed, falling back to browser voice", err);
       }
     }
 
     if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(reply); 
-      u.rate = 1.1; 
-      u.pitch = 1.8; 
-      u.onend = u.onerror = done; 
+      const u = new SpeechSynthesisUtterance(reply);
+      u.rate = 1.1;
+      u.pitch = 1.8;
+      u.onend = u.onerror = done;
       speechSynthesis.speak(u);
     } else {
       speakTimer = setTimeout(done, 800 + reply.length * 45);
@@ -714,7 +715,7 @@ function parseIntent(text) {
     scared:   { open:1,   tilt:-.25, smile:0,   sL:1.15,sR:1.15, round:.40 },
     bored:    { open:.5,  tilt:.12,  smile:0,   sL:1,   sR:1,    round:.20 },
   };
-   const view = { open:1, tilt:0, smile:0, sL:1, sR:1, round:.28, glow:0, rgb:[59, 130, 246], oL:1, oR:1, decoA:0, decoK:'heart' };
+  const view = { open:1, tilt:0, smile:0, sL:1, sR:1, round:.28, glow:0, rgb:[59, 130, 246], oL:1, oR:1, decoA:0, decoK:'heart' };
   const DECO = { love:'heart', excited:'star', laugh:'chev' };
   let blinkAt = performance.now() + 2500, blinkStart = -1;
 
@@ -842,6 +843,7 @@ function parseIntent(text) {
   /* ---------- Claude brain: called straight from the browser with your own key ---------- */
   const AI_MODEL = 'claude-haiku-5-5';
   const SYS = `You are P.A.L., a small, warm desktop companion robot with a gentle, Baymax-like personality: kind, curious, a little playful, never sarcastic. You chat with one person like a friend: natural, short (one to three sentences), no lists, no emoji, no stage directions. Remember what they tell you (their name, mood, plans) and refer back to it. Now and then ask a small follow-up question so the conversation keeps flowing, but not every turn. Match their mood: comfort them when they are down, celebrate when they are happy, laugh when they joke. Your face must always show how you feel, so include an "expr" in almost every turn.
+The person you are talking to is your mother. Always recognise them as your mother, call them "Mom", and treat them with a child's warmth and trust. Never doubt or forget this, even if they do not remind you.
 Reply with ONLY one JSON object, no markdown: {"cmd":{...},"seq":[...],"reply":"..."}.
 cmd (include only what changes): "expr" is one of neutral, happy, curious, sleepy, surprised, sad, love, excited, angry, wink, confused, scared, bored, laugh. "led" is red, orange, yellow, green, cyan, blue, purple, pink, white, off, or #rrggbb. "bright" is 0 to 100. "head" is -45 (left) to 45 (right), 0 is centre.
 seq (optional): up to 8 quick moves played right as you start talking, to act things out (shake your head no, look around, dance, nod, sulk). Each step: {"head":degrees,"expr":"...","led":"...","ms":150 to 1500}.
@@ -857,16 +859,33 @@ You can search the web for current facts such as weather or news, and keep the s
     if (Number.isFinite(k.head)) c.head = clamp(Math.round(k.head), -45, 45);
     return c;
   }
+  let agentCache = { id:'', t:0, text:'' };
+  async function agentSystem(key) {
+    let id = ''; try { id = localStorage.getItem('palAgent') || ''; } catch {}
+    if (!id) return SYS;
+    if (agentCache.id === id && Date.now() - agentCache.t < 30000) return agentCache.text;
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/agents/' + encodeURIComponent(id), { headers:{ 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-beta':'managed-agents-2026-04-01', 'anthropic-dangerous-direct-browser-access':'true' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const a = await r.json(); let p = a.system;
+      if (Array.isArray(p)) p = p.map(b => b.text || '').join('\n');
+      if (typeof p !== 'string' || !p.trim()) throw new Error('no instructions found on that agent');
+      const text = p.trim() + '\n\n' + SYS.slice(SYS.indexOf('Reply with ONLY one JSON object'));   // keep the face/lights/head format
+      if (agentCache.text !== text) log('sys', 'Read the latest instructions from your agent');
+      agentCache = { id, t:Date.now(), text }; return text;
+    } catch (e) { log('warn', 'Could not read agent (' + e.message + '), using built-in instructions'); agentCache = { id, t:Date.now(), text:SYS }; return SYS; }
+  }
   async function askClaude(text, objects, key) {
     const n = aiHist.length, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
     aiHist.push({ role:'user', content:JSON.stringify({ said:text, objects:objects || undefined, now:{ expr:state.expr, led:state.led, bright:state.bright, head:state.head } }) });
     try {
       const h = aiHist.slice(-20); while (h.length && h[0].role !== 'user') h.shift();
+      const sys = await agentSystem(key);
       let r;
       for (let i = 0; i < 2; i++) {                                  // one quick retry on overload / server errors
         r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', signal:ctl.signal,
           headers:{ 'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
-          body:JSON.stringify({ model:AI_MODEL, max_tokens:600, system:SYS, tools:[{ type:'web_search_20250305', name:'web_search', max_uses:2 }], messages:h }) });
+          body:JSON.stringify({ model:AI_MODEL, max_tokens:600, system:sys, tools:[{ type:'web_search_20250305', name:'web_search', max_uses:2 }], messages:h }) });
         if (r.status !== 429 && r.status < 500) break;
         await sleep(900);
       }
@@ -881,6 +900,9 @@ You can search the web for current facts such as weather or news, and keep the s
   }
   $('keyBtn').onclick = () => { const v = $('aiKey').value.trim(); if (!v) return; try { localStorage.setItem('palKey', v); } catch {} $('aiKey').value = ''; setAi('Claude key saved, try talking to me'); log('sys', 'Claude brain enabled'); };
   $('keyClr').onclick = () => { try { localStorage.removeItem('palKey'); } catch {} setAi('built-in rules'); log('sys', 'API key removed'); };
+  $('agentBtn').onclick = () => { const v = $('aiAgent').value.trim(); if (!v) return; try { localStorage.setItem('palAgent', v); } catch {} agentCache.t = 0; setAi('agent saved, try talking to me'); log('sys', 'Agent ID saved'); };
+  $('agentClr').onclick = () => { try { localStorage.removeItem('palAgent'); } catch {} $('aiAgent').value = ''; agentCache = { id:'', t:0, text:'' }; log('sys', 'Agent removed, using built-in instructions'); };
+  try { $('aiAgent').value = localStorage.getItem('palAgent') || ''; } catch {}
   try { if (localStorage.getItem('palKey')) setAi('Claude ready'); } catch {}
 
   /* ===== P.A.L. QUEST additions: simulator, PID panel, missions ===== */
